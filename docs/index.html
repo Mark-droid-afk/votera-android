@@ -63,7 +63,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--pri)}
 textarea{resize:vertical;min-height:70px}
 label.f{display:block;font-size:12px;color:var(--mut);margin:8px 0 3px}
 .hint{font-size:11px;color:var(--mut);text-align:right}
-.chips{display:flex;gap:7px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chips,.ptabs,.hx{cursor:grab;user-select:none}.chips{display:flex;gap:7px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
 .chip{flex:none;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:6px 12px;font-size:13px;cursor:pointer;white-space:nowrap;font-family:inherit}
 .chip.on{background:var(--maroon);border-color:var(--maroon);color:#fff}
 :root[data-theme=dark] .chip.on{background:var(--pri);border-color:var(--pri);color:#2b0a14}
@@ -1056,5 +1056,16 @@ async function boot() {
   clearTimeout(wake); S.wake = false; S.stage = lsGet("vwelcome") ? "login" : "welcome"; render();
 }
 boot();
+
+/* mouse users: drag any sideways strip (position tabs, chips, compare cards) and use the wheel over it */
+(function () {
+  const SEL = ".ptabs,.chips,.hx,.proofs"; let d = null, moved = false;
+  document.addEventListener("pointerdown", e => { if (e.pointerType !== "mouse" || e.button !== 0) return; const el = e.target.closest(SEL); if (!el || el.scrollWidth <= el.clientWidth) return; d = {el, x: e.clientX, left: el.scrollLeft}; moved = false; });
+  document.addEventListener("pointermove", e => { if (!d) return; const dx = e.clientX - d.x; if (Math.abs(dx) > 5) { moved = true; d.el.style.cursor = "grabbing"; } if (moved) d.el.scrollLeft = d.left - dx; });
+  const end = () => { if (d) d.el.style.cursor = ""; d = null; };
+  document.addEventListener("pointerup", end); document.addEventListener("pointercancel", end);
+  document.addEventListener("click", e => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
+  document.addEventListener("wheel", e => { const el = e.target.closest(".ptabs,.chips"); if (el && el.scrollWidth > el.clientWidth && Math.abs(e.deltaY) > Math.abs(e.deltaX)) { el.scrollLeft += e.deltaY; e.preventDefault(); } }, {passive: false});
+})();
 
 </script></body></html>
