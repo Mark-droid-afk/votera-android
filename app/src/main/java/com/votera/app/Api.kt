@@ -232,6 +232,7 @@ data class DemoRes(val added: Int)
 data class ProofDto(val id: Int, val candidateId: Int, val category: String, val caption: String, val status: String, val createdAt: String? = null,
                     val issuer: String = "", val issuedOn: String = "", val verifiedAt: String? = null, val verifiedBy: String? = null,
                     val nameOk: Boolean = false, val titleOk: Boolean = false, val duplicateOf: List<String> = emptyList())
+data class ProofCheckRes(val duplicateOf: List<String> = emptyList())
 data class ProofPatchReq(val status: String? = null, val caption: String? = null, val issuer: String? = null, val issuedOn: String? = null,
                          val nameOk: Boolean? = null, val titleOk: Boolean? = null)
 data class ScheduleReq(val minutes: Int?)
@@ -287,6 +288,7 @@ interface VoteraApi {
         @Query("issuer") issuer: String, @Query("issued_on") issuedOn: String, @Query("name_ok") nameOk: Boolean,
         @Query("title_ok") titleOk: Boolean, @Body body: RequestBody): ProofDto
     @PATCH("admin/proofs/{id}") suspend fun patchProof(@Path("id") id: Int, @Body body: ProofPatchReq): ProofDto
+    @POST("admin/proofs/check") suspend fun checkProof(@Body body: RequestBody): ProofCheckRes
     @DELETE("admin/proofs/{id}") suspend fun deleteProof(@Path("id") id: Int): MsgRes
     @POST("admin/demo/candidates") suspend fun demoCandidates(@retrofit2.http.Query("names_only") namesOnly: Boolean = false): DemoRes
     @GET("announcements") suspend fun announcements(): List<AnnouncementDto>
