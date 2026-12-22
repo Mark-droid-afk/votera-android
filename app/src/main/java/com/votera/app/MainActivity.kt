@@ -132,6 +132,7 @@ class AppVM : ViewModel() {
     /** Choices made on the ballot but not sent yet: position key -> candidate id. They are sent together from the review screen. */
     val picks = mutableStateMapOf<String, Int>()
     var showReview by mutableStateOf(false)
+    var showQuick by mutableStateOf(false)
     /** Position key of the tab open on the Candidates screen (President, Vice President, ...). */
     var positionTab by mutableStateOf("")
     var positionDir by mutableStateOf(1)   // 1 = moving to a later position, -1 = to an earlier one (used by the slide-in motion)
@@ -408,7 +409,7 @@ class AppVM : ViewModel() {
 
     fun logout() {
         stopLive()
-        tour.step = -1; picks.clear(); showReview = false; positionTab = ""; showFeedback = false; showVerify = false; feedbackSummary = null
+        tour.step = -1; picks.clear(); showReview = false; showQuick = false; positionTab = ""; showFeedback = false; showVerify = false; feedbackSummary = null
         Session.token = null
         user = null; election = null; candidates = emptyList(); announcements = emptyList()
         results = null; voteStatus = null; flagged = emptyList(); otpToken = ""; devOtp = ""
@@ -955,6 +956,7 @@ fun AppShell(vm: AppVM) {
     if (vm.showVerify) VerifyReceiptDialog(vm) { vm.showVerify = false }
     idleLeft?.let { IdleWarningDialog(it) { vm.touch(); idleLeft = null } }
 
+    if (vm.showQuick) QuickBallotSheet(vm)
     if (vm.showReview) ReviewBallotSheet(vm, onChange = { vm.showReview = false; tab = "candidates"; detailId = null; showSettings = false })
 }
 
@@ -1588,6 +1590,48 @@ private fun BallotBar(vm: AppVM) {
                 }
             }
             Button(onClick = { vm.showReview = true }, enabled = selected > 0) { Text("Review ballot", maxLines = 1) }
+        }
+        OutlinedButton(onClick = { vm.showQuick = true }, modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 16.dp)) { Text("Vote all positions on one page", maxLines = 1) }
+    }
+}
+
+/** Every open position on one page, from the President down to the last officer. Choosing here only selects; nothing is sent until the review screen. */
+@Composable
+private fun QuickBallotSheet(vm: AppVM) {
+    val positions = (vm.voteStatus?.positions ?: emptyList()).sortedBy { positionRank(it.position) }
+    val chosen = positions.count { !it.voted && vm.picks[posKey(it.position)] != null }
+    ModalBottomSheet(onDismissRequest = { vm.showQuick = false }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+        Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 32.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text("Vote all positions", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 1)
+            Text("Choose one candidate for each position, or leave it as No preference to skip it for now. Nothing is sent until you review and submit.", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            positions.forEach { p ->
+                val key = posKey(p.position)
+                val cands = vm.candidates.filter { posKey(it.position) == key }
+                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(MaterialTheme.colorScheme.surfaceContainer).padding(12.dp)) {
+                    Text(p.position, fontWeight = FontWeight.Bold, fontSize = 14.sp, maxLines = 2)
+                    if (p.voted) {
+                        Text("Voted: " + ellipsize(p.candidateName ?: "", 28), fontSize = 13.sp, color = GREEN, fontWeight = FontWeight.Medium)
+                    } else {
+                        cands.forEach { c ->
+                            Row(Modifier.fillMaxWidth().clickable { vm.pick(c) }.padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                                RadioButton(selected = vm.picks[key] == c.id, onClick = { vm.pick(c) })
+                                Column(Modifier.weight(1f)) {
+                                    Text(ellipsize(c.fullName, 30), maxLines = 1)
+                                    Text(ellipsize(c.program, 34), fontSize = 11.sp, maxLines = 1, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                            }
+                        }
+                        Row(Modifier.fillMaxWidth().clickable { vm.unpick(p.position) }.padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                            RadioButton(selected = vm.picks[key] == null, onClick = { vm.unpick(p.position) })
+                            Text("No preference (skip for now)", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                }
+            }
+            Button(onClick = { vm.showQuick = false; vm.showReview = true }, enabled = chosen > 0, modifier = Modifier.fillMaxWidth()) {
+                Text(if (chosen == 0) "Choose at least one candidate" else "Review ballot ($chosen selected)", maxLines = 1)
+            }
+            OutlinedButton(onClick = { vm.showQuick = false }, modifier = Modifier.fillMaxWidth()) { Text("Close", maxLines = 1) }
         }
     }
 }
