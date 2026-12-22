@@ -206,6 +206,8 @@ class AppVM : ViewModel() {
         }
     }
 
+    private fun dupNote(dup: List<String>) = if (dup.isEmpty()) "" else "\n\nWarning: the same certificate picture is already used for " + dup.distinct().joinToString("; ") + ". Please check that it is genuine."
+
     private fun launchTask(block: suspend () -> Unit) {
         viewModelScope.launch {
             busy = true
@@ -474,16 +476,16 @@ class AppVM : ViewModel() {
     fun addCandidate(req: CandidateReq, photo: ByteArray?, proofs: List<ProofDraft> = emptyList()) = launchTask {
         val c = Net.api.addCandidate(req)
         if (photo != null) Net.api.uploadPhoto(c.id, jpegBody(photo))
-        proofs.forEach { Net.api.uploadProof(c.id, it.category, it.caption, it.issuer, it.issuedOn, jpegBody(it.bytes)) }
+        val dup = proofs.flatMap { Net.api.uploadProof(c.id, it.category, it.caption, it.issuer, it.issuedOn, it.nameOk, it.titleOk, jpegBody(it.bytes)).duplicateOf }
         loadAll()
-        success = "Candidate added" to "Similarity and credibility were recomputed for every candidate."
+        success = "Candidate added" to ("Similarity and credibility were recomputed for every candidate." + dupNote(dup))
     }
     fun editCandidate(id: Int, req: CandidateReq, photo: ByteArray?, proofs: List<ProofDraft> = emptyList()) = launchTask {
         Net.api.editCandidate(id, req)
         if (photo != null) Net.api.uploadPhoto(id, jpegBody(photo))
-        proofs.forEach { Net.api.uploadProof(id, it.category, it.caption, it.issuer, it.issuedOn, jpegBody(it.bytes)) }
+        val dup = proofs.flatMap { Net.api.uploadProof(id, it.category, it.caption, it.issuer, it.issuedOn, it.nameOk, it.titleOk, jpegBody(it.bytes)).duplicateOf }
         loadAll()
-        success = "Candidate updated" to "Similarity and credibility were recomputed for every candidate."
+        success = "Candidate updated" to ("Similarity and credibility were recomputed for every candidate." + dupNote(dup))
     }
     fun deleteCandidate(id: Int) = launchTask {
         Net.api.deleteCandidate(id)
