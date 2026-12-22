@@ -230,8 +230,10 @@ data class DemoReq(val count: Int)
 data class DemoRes(val added: Int)
 /** A picture of a certificate that backs up a candidate's achievements, leadership or community claim. */
 data class ProofDto(val id: Int, val candidateId: Int, val category: String, val caption: String, val status: String, val createdAt: String? = null,
-                    val issuer: String = "", val issuedOn: String = "", val verifiedAt: String? = null, val verifiedBy: String? = null)
-data class ProofPatchReq(val status: String? = null, val caption: String? = null, val issuer: String? = null, val issuedOn: String? = null)
+                    val issuer: String = "", val issuedOn: String = "", val verifiedAt: String? = null, val verifiedBy: String? = null,
+                    val nameOk: Boolean = false, val titleOk: Boolean = false, val duplicateOf: List<String> = emptyList())
+data class ProofPatchReq(val status: String? = null, val caption: String? = null, val issuer: String? = null, val issuedOn: String? = null,
+                         val nameOk: Boolean? = null, val titleOk: Boolean? = null)
 data class ScheduleReq(val minutes: Int?)
 data class CredentialsReq(val program: String?)
 data class CredRow(val studentNumber: String, val fullName: String, val program: String, val respondentCode: String?, val password: String)
@@ -282,7 +284,8 @@ interface VoteraApi {
     @GET("candidates/{id}/proofs") suspend fun listProofs(@Path("id") id: Int): List<ProofDto>
     @GET("proofs/{id}/image") suspend fun proofImage(@Path("id") id: Int): ResponseBody
     @POST("admin/candidates/{id}/proofs") suspend fun uploadProof(@Path("id") id: Int, @Query("category") category: String, @Query("caption") caption: String,
-        @Query("issuer") issuer: String, @Query("issued_on") issuedOn: String, @Body body: RequestBody): ProofDto
+        @Query("issuer") issuer: String, @Query("issued_on") issuedOn: String, @Query("name_ok") nameOk: Boolean,
+        @Query("title_ok") titleOk: Boolean, @Body body: RequestBody): ProofDto
     @PATCH("admin/proofs/{id}") suspend fun patchProof(@Path("id") id: Int, @Body body: ProofPatchReq): ProofDto
     @DELETE("admin/proofs/{id}") suspend fun deleteProof(@Path("id") id: Int): MsgRes
     @POST("admin/demo/candidates") suspend fun demoCandidates(@retrofit2.http.Query("names_only") namesOnly: Boolean = false): DemoRes
