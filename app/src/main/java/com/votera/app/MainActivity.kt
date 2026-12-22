@@ -1574,6 +1574,17 @@ private fun BallotBar(vm: AppVM) {
 private fun ReviewBallotSheet(vm: AppVM, onChange: () -> Unit) {
     val positions = (vm.voteStatus?.positions ?: emptyList()).sortedBy { positionRank(it.position) }
     val count = positions.count { !it.voted && vm.picks[posKey(it.position)] != null }
+    val skipped = positions.filter { !it.voted && vm.picks[posKey(it.position)] == null }.map { posShort(it.position) }
+    var confirmSkip by remember { mutableStateOf(false) }
+    if (confirmSkip) {
+        AlertDialog(
+            onDismissRequest = { confirmSkip = false },
+            title = { Text("Submit with skipped positions?") },
+            text = { Text("You have not chosen anyone for ${skipped.size} position${if (skipped.size == 1) "" else "s"}: ${skipped.joinToString(", ")}. You can still vote for ${if (skipped.size == 1) "it" else "them"} later while the election is open. A recorded vote cannot be changed.") },
+            confirmButton = { TextButton(onClick = { confirmSkip = false; vm.submitBallot() }) { Text("Submit anyway") } },
+            dismissButton = { TextButton(onClick = { confirmSkip = false }) { Text("Go back") } }
+        )
+    }
     ModalBottomSheet(onDismissRequest = { vm.showReview = false }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 32.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             StepStrip(2)
@@ -1597,11 +1608,15 @@ private fun ReviewBallotSheet(vm: AppVM, onChange: () -> Unit) {
                     }
                 }
             }
+            if (skipped.isNotEmpty() && count > 0) {
+                Text("You skipped ${skipped.size} position${if (skipped.size == 1) "" else "s"}: ${skipped.joinToString(", ")}. That is allowed. You can vote for ${if (skipped.size == 1) "it" else "them"} later while the election is open.", fontSize = 13.sp,
+                    fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.error)
+            }
             Text("A recorded vote cannot be changed. Positions you skip stay open until the election closes.", fontSize = 13.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedButton(onClick = onChange, modifier = Modifier.weight(1f)) { Text("Go back", maxLines = 1) }
-                Button(onClick = { vm.submitBallot() }, enabled = count > 0 && !vm.locked, modifier = Modifier.weight(1f)) {
+                Button(onClick = { if (skipped.isNotEmpty()) confirmSkip = true else vm.submitBallot() }, enabled = count > 0 && !vm.locked, modifier = Modifier.weight(1f)) {
                     Text(if (count == 1) "Submit 1 vote" else "Submit $count votes", maxLines = 1)
                 }
             }
