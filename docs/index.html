@@ -125,7 +125,7 @@ input[type=checkbox]{width:auto}
 .sw input::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .15s}
 .sw input:checked{background:var(--maroon)}:root[data-theme=dark] .sw input:checked{background:var(--pri)}.sw input:checked::after{left:21px}
 .empty{text-align:center;color:var(--mut);padding:26px 10px}
-.proofs{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x proximity}.pf{flex:none;width:200px;scroll-snap-align:start}.pf .proof{background-size:contain;background-repeat:no-repeat}.proof{width:200px;height:150px;border-radius:10px;background:var(--chip) center/cover;cursor:pointer}
+.proofs{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x proximity}.pf{flex:none;width:86%;scroll-snap-align:start}.pf .proof{width:100%;height:auto;aspect-ratio:4/3;background-size:contain;background-repeat:no-repeat}.proofs .pf:only-child{width:100%}.zbox{position:relative;overflow:hidden;height:60vh;background:var(--chip);border-radius:10px;touch-action:none;cursor:grab}.zimg{width:100%;height:100%;object-fit:contain;transform-origin:center;user-select:none;-webkit-user-drag:none;will-change:transform}.proof{width:200px;height:150px;border-radius:10px;background:var(--chip) center/cover;cursor:pointer}
 hr{border:0;border-top:1px solid var(--line);margin:10px 0}
 .lg-d{display:none}:root[data-theme=dark] .lg-d{display:block}:root[data-theme=dark] .lg-l{display:none}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .lg-d{display:block}:root:not([data-theme=light]) .lg-l{display:none}}
@@ -615,7 +615,7 @@ const PROOF_CATS = [["achievements", "Achievements"], ["leadership", "Leadership
 const proofSrc = p => [p.issuer, p.issued_on].filter(x => x && x.trim()).join(" | ");
 function proofGallery(c) {
   const list = (S.proofs || {})[c.id] || []; if (!list.length) return "";
-  return `<div class="card"><h3>Proof documents</h3><div class="xs mut" style="margin-bottom:6px">Pictures of certificates the administrator checked. Tap one to open it.</div>${PROOF_CATS.map(([k, l]) => { const it = list.filter(p => p.category === k); return it.length ? `<div class="sm b" style="margin-top:6px">${l} (${it.length})</div><div class="proofs">${it.map(p => `<div class="pf"><div class="proof" role="img" tabindex="0" aria-label="${esc("Certificate picture" + (p.caption ? ": " + p.caption : ""))}" data-photo="p:${p.id}" data-act="proof" data-id="${p.id}"></div>${p.caption ? `<div class="xs cl2">${esc(p.caption)}</div>` : ""}${proofSrc(p) ? `<div class="xs mut cl2">${esc(proofSrc(p))}</div>` : ""}${isAdmin() && p.status === "rejected" ? '<div class="xs err">Hidden</div>' : ""}</div>`).join("")}</div>` : ""; }).join("")}</div>`;
+  return `<div class="card"><h3>Proof documents</h3><div class="xs mut" style="margin-bottom:6px">Pictures of certificates the administrator checked. Tap one to open it.</div>${PROOF_CATS.map(([k, l]) => { const it = list.filter(p => p.category === k); return it.length ? `<div class="sm b" style="margin-top:6px">${l} (${it.length})${it.length > 1 ? ' <span class="xs mut" style="font-weight:400">swipe to see more</span>' : ""}</div><div class="proofs">${it.map(p => `<div class="pf"><div class="proof" role="img" tabindex="0" aria-label="${esc("Certificate picture" + (p.caption ? ": " + p.caption : ""))}" data-photo="p:${p.id}" data-act="proof" data-id="${p.id}"></div>${p.caption ? `<div class="xs cl2">${esc(p.caption)}</div>` : ""}${proofSrc(p) ? `<div class="xs mut cl2">${esc(proofSrc(p))}</div>` : ""}${isAdmin() && p.status === "rejected" ? '<div class="xs err">Hidden</div>' : ""}</div>`).join("")}</div>` : ""; }).join("")}</div>`;
 }
 async function loadProofs(id) { try { (S.proofs = S.proofs || {})[id] = await api(`/candidates/${id}/proofs`); } catch (e) { (S.proofs = S.proofs || {})[id] = []; } rerenderLayers(); }
 function detailHtml(c) {
@@ -643,9 +643,29 @@ function openDetail(id) {
 function proofViewer(id) {
   const p = Object.values(S.proofs || {}).flat().filter(Boolean).find(x => x.id === id); if (!p) return;
   const src = proofSrc(p), cat = (PROOF_CATS.find(c => c[0] === p.category) || [0, p.category])[1];
-  dialog(esc(cat) + (p.status === "rejected" ? " (hidden from students)" : ""), `<div class="proof" data-photo="p:${p.id}" style="width:100%;height:50vh;background-size:contain;background-repeat:no-repeat;background-color:transparent"></div>${p.caption ? `<div class="b sm" style="margin-top:8px">${esc(p.caption)}</div>` : ""}${src ? `<div class="xs mut">Issued: ${esc(src)}</div>` : ""}${p.status === "verified" && p.verified_at ? `<div class="xs okc">Checked by the administrator on ${esc(p.verified_at.slice(0, 10))}${p.verified_by ? " (" + esc(p.verified_by) + ")" : ""}</div>` : ""}`, `<button class="btn txt" data-act="closeTop">Close</button>`);
+  const L = page(esc(cat) + (p.status === "rejected" ? " (hidden)" : ""), `<div class="zbox" id="zbox"><img class="zimg" id="zimg" alt="${esc("Certificate picture" + (p.caption ? ": " + p.caption : ""))}" draggable="false"></div>
+  <div class="row" style="justify-content:center;margin:8px 0"><button class="btn out sm" data-act="zOut" aria-label="Zoom out">-</button><button class="btn out sm" data-act="zReset">Reset</button><button class="btn out sm" data-act="zIn" aria-label="Zoom in">+</button></div>
+  <div class="xs mut" style="text-align:center">Pinch, scroll the mouse wheel or double-tap to zoom. Drag to move around.</div>
+  ${p.caption ? `<div class="b sm" style="margin-top:8px">${esc(p.caption)}</div>` : ""}${src ? `<div class="xs mut">Issued: ${esc(src)}</div>` : ""}${p.status === "verified" && p.verified_at ? `<div class="xs okc">Checked by the administrator on ${esc(p.verified_at.slice(0, 10))}${p.verified_by ? " (" + esc(p.verified_by) + ")" : ""}</div>` : ""}`);
+  fetchBlob("p:" + p.id).then(u => { const im = L.el.querySelector("#zimg"); if (u && im) im.src = u; });
+  setupZoom(L.el);
 }
-
+const zTop = () => { const z = [...document.querySelectorAll("#zbox")].pop(); let n = z; while (n && !n._z) n = n.parentElement; return n || {_z: {in() {}, out() {}, reset() {}}}; };
+function setupZoom(root) {
+  const box = root.querySelector("#zbox"), img = root.querySelector("#zimg"); if (!box || !img) return;
+  let s = 1, x = 0, y = 0; const ptr = new Map(); let d0 = 0, s0 = 1;
+  const clamp = () => { s = Math.min(5, Math.max(1, s)); const mx = box.clientWidth * (s - 1) / 2, my = box.clientHeight * (s - 1) / 2; x = Math.min(mx, Math.max(-mx, x)); y = Math.min(my, Math.max(-my, y)); if (s === 1) { x = 0; y = 0; } };
+  const apply = () => { clamp(); img.style.transform = `translate(${x}px,${y}px) scale(${s})`; };
+  const set = v => { s = v; apply(); };
+  box.addEventListener("pointerdown", e => { box.setPointerCapture(e.pointerId); ptr.set(e.pointerId, [e.clientX, e.clientY]); if (ptr.size === 2) { const [a, b] = [...ptr.values()]; d0 = Math.hypot(a[0] - b[0], a[1] - b[1]); s0 = s; } });
+  box.addEventListener("pointermove", e => { if (!ptr.has(e.pointerId)) return; const old = ptr.get(e.pointerId); ptr.set(e.pointerId, [e.clientX, e.clientY]);
+    if (ptr.size === 2) { const [a, b] = [...ptr.values()]; const d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (d0) { s = s0 * d / d0; apply(); } }
+    else if (s > 1) { x += e.clientX - old[0]; y += e.clientY - old[1]; apply(); } });
+  const up = e => { ptr.delete(e.pointerId); d0 = 0; }; box.addEventListener("pointerup", up); box.addEventListener("pointercancel", up);
+  box.addEventListener("wheel", e => { e.preventDefault(); set(s * (e.deltaY < 0 ? 1.2 : 1 / 1.2)); }, {passive: false});
+  box.addEventListener("dblclick", () => set(s > 1 ? 1 : 2.5));
+  root._z = {in: () => set(s + 0.5), out: () => set(s - 0.5), reset: () => { x = 0; y = 0; set(1); }};
+}
 /* ---------- ballot review and submit ---------- */
 function reviewHtml() {
   const rows = S.vs.positions.map(p => ({p, c: p.voted ? null : S.cands.find(c => c.id === S.picks[posKey(p.position)])}));
@@ -1024,6 +1044,7 @@ const A = {
     if (dup.length) confirmDlg("This picture is already used", "The same certificate picture is already used for: " + dup.join(", ") + ". Check that it is genuine before adding it.", "Add anyway", add, true); else add(); } catch (e) { $("#ed_err").textContent = e.message; } },
   prfRm: t => { S.ed.drafts.splice(+t.dataset.id, 1); refreshProofSec(); },
   prfTog: async t => { const p = S.ed.existing.find(x => x.id === +t.dataset.id); try { await api("/admin/proofs/" + p.id, {method: "PATCH", body: {status: p.status === "rejected" ? "verified" : "rejected"}}); S.ed.existing = await api(`/candidates/${S.ed.c.id}/proofs`); refreshProofSec(); } catch (e) { toast(e.message, true); } },
+  zIn: () => zTop()._z.in(), zOut: () => zTop()._z.out(), zReset: () => zTop()._z.reset(),
   privacyDlg: () => infoDlg("Privacy notice", PRIVACY_TEXT, "Close"),
   termsDlg: () => infoDlg("Terms of use", TERMS_TEXT, "Close"),
   prfNok: t => prfCheck(t, "name_ok"),
