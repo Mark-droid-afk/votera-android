@@ -1281,6 +1281,7 @@ fun ProofSection(candidateId: Int?, drafts: androidx.compose.runtime.snapshots.S
     var viewing by remember { mutableStateOf<ProofDto?>(null) }
     var busy by remember { mutableStateOf(false) }
     var nameOk by remember { mutableStateOf(false) }
+    var pendingDup by remember { mutableStateOf<Pair<ProofDraft, List<String>>?>(null) }
     var titleOk by remember { mutableStateOf(false) }
     LaunchedEffect(candidateId, reload) {
         if (candidateId != null) try { existing = Net.api.listProofs(candidateId) } catch (t: kotlinx.coroutines.CancellationException) { throw t } catch (t: Exception) { }
@@ -1292,7 +1293,14 @@ fun ProofSection(candidateId: Int?, drafts: androidx.compose.runtime.snapshots.S
             else if (b == null) onError("That picture could not be read. Try another one.")
             else {
                 val inCat = existing.count { it.category == category } + drafts.count { it.category == category }
-                if (inCat >= 6) onError("At most 6 documents for each category") else { drafts.add(ProofDraft(category, caption.trim(), b, issuer.trim(), issuedOn.trim(), true, true)); caption = ""; nameOk = false; titleOk = false; onError(null) }
+                if (inCat >= 6) onError("At most 6 documents for each category") else {
+                    val d = ProofDraft(category, caption.trim(), b, issuer.trim(), issuedOn.trim(), true, true)
+                    scope.launch {
+                        var dup = try { Net.api.checkProof(jpegBody(b)).duplicateOf } catch (t: kotlinx.coroutines.CancellationException) { throw t } catch (t: Exception) { emptyList() }
+                        if (drafts.any { it.bytes.contentEquals(b) }) dup = dup + "another picture waiting in this form"
+                        if (dup.isEmpty()) { drafts.add(d); caption = ""; nameOk = false; titleOk = false; onError(null) } else pendingDup = d to dup
+                    }
+                }
             }
         }
     }
@@ -1374,6 +1382,12 @@ fun ProofSection(candidateId: Int?, drafts: androidx.compose.runtime.snapshots.S
         ProofCheckRow("Title matches the claim", titleOk, online) { titleOk = it }
         Text("A certificate is shown to students only when both are ticked. Your admin number and the date are saved with it.", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         OutlinedButton(onClick = { picker.launch("image/*") }, enabled = online, modifier = Modifier.fillMaxWidth()) { Text("Choose certificate picture") }
+    }
+    pendingDup?.let { (d, dup) ->
+        AlertDialog(onDismissRequest = { pendingDup = null }, title = { Text("This picture is already used") },
+            text = { Text("The same certificate picture is already used for: " + dup.joinToString(", ") + ". Check that it is genuine before adding it.") },
+            confirmButton = { TextButton(onClick = { drafts.add(d); caption = ""; nameOk = false; titleOk = false; onError(null); pendingDup = null }) { Text("Add anyway", color = MaterialTheme.colorScheme.error) } },
+            dismissButton = { TextButton(onClick = { pendingDup = null }) { Text("Cancel") } })
     }
     viewing?.let { ProofViewer(it) { viewing = null } }
 }
