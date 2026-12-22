@@ -416,6 +416,7 @@ function loginView() {
   <label class="f">Password</label>${pwField("pw", "Password", "current-password")}
   ${st ? `<div class="sw"><div class="grow"><div>Remember my student number</div></div><input type="checkbox" data-act="remSn" ${S.set.rememberSn ? "checked" : ""}></div>` : ""}
   <button class="btn block" style="margin-top:8px" data-act="login" ${S.busy ? "disabled" : ""}>${S.busy ? "Checking..." : st ? "Continue" : "Continue as administrator"}</button>
+  ${S.busy ? `<div class="xs mut">Logging in... If the server was asleep, this can take up to a minute. Please wait.</div>` : ""}
   <div class="card" style="margin-top:12px"><div class="row"><i class="dot" style="width:9px;height:9px;border-radius:50%;background:${S.offline ? "var(--amber)" : "var(--green)"};display:inline-block"></i><div class="sm grow">${S.offline ? "No connection yet" : S.wake ? "The free server is waking up. Logging in can take up to a minute." : "Connected to the VotEra server"}</div></div><div class="xs mut" style="margin-top:4px">The server address is fixed: ${esc(API.replace(/^https?:\/\//, ""))}</div></div>
   <div class="xs mut" style="text-align:center;margin-top:10px">Research prototype for PUP Quezon City. Candidates and data are fictional. Participation is voluntary and responses are kept confidential (R.A. 10173).</div></div></main>`;
 }
