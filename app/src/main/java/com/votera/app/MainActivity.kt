@@ -121,6 +121,9 @@ class AppVM : ViewModel() {
     var turnoutRows by mutableStateOf<List<TurnoutRowDto>>(emptyList())
 
     var busy by mutableStateOf(false)
+    /** True once the server and database answered. While false and checking, the login screen says the server is still waking up. */
+    var serverReady by mutableStateOf(false)
+    var serverChecking by mutableStateOf(true)
     var refreshing by mutableStateOf(false)
     var message by mutableStateOf<String?>(null)
     /** Title and text of the "done" dialog shown after something important succeeds. */
@@ -259,9 +262,14 @@ class AppVM : ViewModel() {
     /** Wakes the free server and database while the person is still typing the login, so the first login is not slow. */
     fun prewarm() {
         viewModelScope.launch {
-            try { Net.api.healthDb() }
-            catch (e: CancellationException) { throw e }
-            catch (_: Exception) { }
+            serverChecking = true
+            var tries = 0
+            while (!serverReady && tries < 30) {
+                try { Net.api.healthDb(); serverReady = true }
+                catch (e: CancellationException) { throw e }
+                catch (_: Exception) { tries++; delay(3000) }
+            }
+            serverChecking = false
         }
     }
 
@@ -1010,7 +1018,17 @@ fun LoginScreen(vm: AppVM) {
         Button(onClick = { submit() }, enabled = canSubmit, modifier = Modifier.fillMaxWidth()) {
             Text(if (admin) "Continue as administrator" else "Continue")
         }
-        if (vm.busy) LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 8.dp))
+        if (vm.busy) {
+            LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 8.dp))
+            Text("Logging in... If the server was asleep, this can take up to a minute. Please wait.", fontSize = 12.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
+        }
+        if (vm.serverChecking && !vm.serverReady) Row(Modifier.padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+            Spacer(Modifier.width(10.dp))
+            Text("Connecting to the server... The free server can take up to a minute to wake up. You can keep typing.", fontSize = 12.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+        } else if (vm.serverReady) Text("Connected to the VotEra server", fontSize = 12.sp, color = GREEN, modifier = Modifier.padding(top = 12.dp))
         if (serverVisible) Card(Modifier.padding(top = 12.dp)) {
             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(if (vm.needServer) "VotEra cannot reach the election server." else "Connection", fontWeight = FontWeight.Bold)
@@ -1056,7 +1074,10 @@ fun OtpScreen(vm: AppVM) {
                 modifier = Modifier.weight(1f)) { Text("Verify and log in") }
             TextButton(onClick = { vm.backToLogin() }) { Text("Back") }
         }
-        if (vm.busy) LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 8.dp))
+        if (vm.busy) {
+            LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 8.dp))
+            Text("Checking your code...", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
+        }
     }
 }
 
