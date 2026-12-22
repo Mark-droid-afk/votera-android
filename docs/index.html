@@ -642,8 +642,15 @@ function reviewHtml() {
   const n = rows.filter(r => r.c).length;
   return `<div class="top"><button data-act="back">${ICON.back}</button><b>Review your ballot</b></div><div class="body">${stepStrip(2)}
   ${rows.map(({p, c}) => `<div class="card row">${c ? avatar(c, 40) : ""}<div class="grow"><div class="xs mut">${esc(p.position)}</div>${p.voted ? `<div class="b sm">${esc(p.candidate_name || "")}</div>` : c ? `<div class="b sm">${esc(c.full_name)}</div>` : `<div class="sm mut">Skipped for now</div>`}</div>${p.voted ? '<span class="tag ok">Voted</span>' : c ? `<button class="btn out sm" data-act="unpick" data-v="${esc(posKey(p.position))}">Remove</button>` : ""}</div>`).join("")}
+  ${skippedNames().length && n ? `<div class="note red"><b>You skipped ${skippedNames().length} position${skippedNames().length === 1 ? "" : "s"}:</b> ${esc(skippedNames().join(", "))}. That is allowed. You can vote for ${skippedNames().length === 1 ? "it" : "them"} later while the election is open.</div>` : ""}
   <div class="note">A recorded vote cannot be changed. Positions you skip stay open until the election closes.</div>
-  <div class="row"><button class="btn out grow" data-act="back">Go back</button><button class="btn grow" data-act="submitVotes" id="sv" ${n ? "" : "disabled"}>Submit ${n} vote${n === 1 ? "" : "s"}</button></div></div>`;
+  <div class="row"><button class="btn out grow" data-act="back">Go back</button><button class="btn grow" data-act="trySubmit" id="sv" ${n ? "" : "disabled"}>Submit ${n} vote${n === 1 ? "" : "s"}</button></div></div>`;
+}
+const skippedNames = () => S.vs.positions.filter(p => !p.voted && !S.picks[posKey(p.position)]).map(p => posShort(p.position));
+function trySubmit() {
+  const sk = skippedNames(); if (!sk.length) return submitVotes();
+  const L = dialog("Submit with skipped positions?", `<div class="sm">You have not chosen anyone for ${sk.length} position${sk.length === 1 ? "" : "s"}: ${esc(sk.join(", "))}. You can still vote for ${sk.length === 1 ? "it" : "them"} later while the election is open. A recorded vote cannot be changed.</div>`, `<button class="btn txt" data-act="closeTop">Go back</button><button class="btn txt" id="sa">Submit anyway</button>`);
+  L.el.querySelector("#sa").onclick = () => { closeLayer(L); submitVotes(); };
 }
 function reviewBallot() { openLayer(reviewHtml, {live: true, id: "review"}); }
 async function submitVotes() {
@@ -744,7 +751,7 @@ function resultsView() {
 function quickHtml() {
   const groups = groupByPos(S.cands), vs = S.vs, n = groups.filter(g => !votedFor(g.name) && S.picks[g.key]).length, open = groups.filter(g => !votedFor(g.name)).length;
   return `<div class="top"><button data-act="back">${ICON.back}</button><b>Full ballot</b></div><div class="body">${stepStrip(1)}<div class="note">Choose one candidate for each position, from President down to the last officer. Nothing is sent until you review and submit. You may skip a position and vote for it later.</div>
-  ${groups.map(g => { const v = votedFor(g.name), pk = S.picks[g.key]; return `<div class="card"><div class="row"><div class="grow b sm">${esc(g.name)}</div>${v ? '<span class="tag ok">Voted</span>' : pk ? '<span class="tag gold">Selected</span>' : ""}</div>${v ? `<div class="sm mut" style="margin-top:6px">You voted for ${esc(v.candidate_name || "")}.</div>` : sortCands(g.items).map(c => `<label class="row" style="padding:8px 0;border-top:1px solid var(--line);cursor:pointer"><input type="radio" name="q${g.key.replace(/\W/g, "_")}" data-act="qpick" data-id="${c.id}" ${pk === c.id ? "checked" : ""} style="width:auto"><span class="grow sm"><b>${esc(c.full_name)}</b><br><span class="xs mut">${esc(c.program)}</span></span><span class="xs pri b">${fmt(c.credibility_score)}</span><button class="btn txt sm" data-act="open" data-id="${c.id}">Profile</button></label>`).join("") + (pk ? `<button class="btn txt sm" data-act="unpick2" data-v="${esc(g.key)}">Clear my choice</button>` : "")}</div>`; }).join("")}
+  ${groups.map(g => { const v = votedFor(g.name), pk = S.picks[g.key]; return `<div class="card"><div class="row"><div class="grow b sm">${esc(g.name)}</div>${v ? '<span class="tag ok">Voted</span>' : pk ? '<span class="tag gold">Selected</span>' : ""}</div>${v ? `<div class="sm mut" style="margin-top:6px">You voted for ${esc(v.candidate_name || "")}.</div>` : sortCands(g.items).map(c => `<label class="row" style="padding:8px 0;border-top:1px solid var(--line);cursor:pointer"><input type="radio" name="q${g.key.replace(/\W/g, "_")}" data-act="qpick" data-id="${c.id}" ${pk === c.id ? "checked" : ""} style="width:auto"><span class="grow sm"><b>${esc(c.full_name)}</b><br><span class="xs mut">${esc(c.program)}</span></span><span class="xs pri b">${fmt(c.credibility_score)}</span><button class="btn txt sm" data-act="open" data-id="${c.id}">Profile</button></label>`).join("") + (`<label class="row" style="padding:8px 0;border-top:1px solid var(--line);cursor:pointer"><input type="radio" name="q${g.key.replace(/\W/g, "_")}" data-act="unpick2" data-v="${esc(g.key)}" ${pk ? "" : "checked"} style="width:auto"><span class="grow sm mut">No preference (skip for now)</span></label>`)}</div>`; }).join("")}
   <button class="btn block" data-act="quickReview" ${n ? "" : "disabled"}>Review ballot (${n} of ${open} selected)</button><div style="height:14px"></div></div>`;
 }
 function openQuick() { openLayer(quickHtml, {live: true, id: "quick"}); }
@@ -955,7 +962,7 @@ const A = {
   pick: t => { const c = cand(t.dataset.id), k = posKey(c.position); if (S.picks[k] === c.id) delete S.picks[k]; else S.picks[k] = c.id; rer(); toast(S.picks[k] ? "Selected " + c.full_name : "Selection removed"); },
   unpick: t => { delete S.picks[t.dataset.v]; rer(); }, unpick2: t => { delete S.picks[t.dataset.v]; rer(); },
   qpick: t => { const c = cand(t.dataset.id); S.picks[posKey(c.position)] = c.id; rer(); },
-  review: () => reviewBallot(), quick: openQuick, quickReview: () => { closeLayer(); reviewBallot(); }, submitVotes,
+  review: () => reviewBallot(), quick: openQuick, quickReview: () => { closeLayer(); reviewBallot(); }, submitVotes, trySubmit,
   nextPos: t => { S.pos = t.dataset.v; S.query = ""; render(); }, posf: t => { S.pos = t.dataset.v; S.duty = false; render(); },
   duty: () => { S.duty = !S.duty; render(); }, sort: t => { S.sort = t.dataset.v; render(); },
   receipt: openReceipt, receiptFromDlg: () => { closeLayer(); openReceipt(); }, copy: t => copyText(t.dataset.v), toResults: () => { closeAllLayers(); S.tab = "results"; render(); },
