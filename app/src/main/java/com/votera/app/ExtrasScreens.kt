@@ -1185,13 +1185,13 @@ fun ProofBadge(n: Int) {
 
 /** Small square preview of one proof picture. Tap to open it full size. */
 @Composable
-fun ProofThumb(p: ProofDto, size: androidx.compose.ui.unit.Dp = 88.dp, onClick: () -> Unit) {
+fun ProofThumb(p: ProofDto, size: androidx.compose.ui.unit.Dp = 88.dp, height: androidx.compose.ui.unit.Dp = size, onClick: () -> Unit) {
     var bmp by remember(p.id) { mutableStateOf(ProofCache.get(p.id)) }
     LaunchedEffect(p.id) { if (bmp == null) bmp = ProofCache.load(p.id) }
     val b = bmp
-    Box(Modifier.size(size).clip(RoundedCornerShape(10.dp)).background(MaterialTheme.colorScheme.surfaceVariant).clickable(onClick = onClick),
+    Box(Modifier.size(size, height).clip(RoundedCornerShape(10.dp)).background(MaterialTheme.colorScheme.surfaceVariant).clickable(onClick = onClick),
         contentAlignment = Alignment.Center) {
-        if (b != null) Image(bitmap = b, contentDescription = p.caption.ifBlank { "Certificate" }, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+        if (b != null) Image(bitmap = b, contentDescription = p.caption.ifBlank { "Certificate" }, contentScale = if (height != size) ContentScale.Fit else ContentScale.Crop, modifier = Modifier.fillMaxSize())
         else Text("...", color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
@@ -1240,8 +1240,8 @@ fun ProofGallery(c: CandidateDto, isAdmin: Boolean) {
                     Text(label + " (${items.size})", fontWeight = FontWeight.Medium, fontSize = 13.sp)
                     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         items.forEach { p ->
-                            Column(Modifier.width(88.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                ProofThumb(p) { open = p }
+                            Column(Modifier.width(200.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                ProofThumb(p, 200.dp, 150.dp) { open = p }
                                 if (p.caption.isNotBlank()) Text(p.caption, fontSize = 11.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
                                 val src = proofSource(p.issuer, p.issuedOn)
                                 if (src.isNotBlank()) Text(src, fontSize = 10.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurfaceVariant)
