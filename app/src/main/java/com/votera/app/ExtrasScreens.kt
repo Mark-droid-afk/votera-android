@@ -1143,7 +1143,7 @@ fun TourOverlay(tour: TourState, steps: List<TourStep>, onFinish: () -> Unit) {
 
 // ---------------- Proof documents: certificate pictures that back up achievements, leadership and community claims ----------------
 /** A picture chosen in the candidate editor, uploaded when the administrator taps Save. */
-class ProofDraft(val category: String, val caption: String, val bytes: ByteArray, val issuer: String = "", val issuedOn: String = "")
+class ProofDraft(val category: String, val caption: String, val bytes: ByteArray, val issuer: String = "", val issuedOn: String = "", val nameOk: Boolean = true, val titleOk: Boolean = true)
 
 val PROOF_CATEGORIES = listOf("achievements" to "Achievements", "leadership" to "Leadership", "community" to "Community")
 fun proofCategoryName(key: String) = PROOF_CATEGORIES.firstOrNull { it.first == key }?.second ?: key
@@ -1258,6 +1258,15 @@ fun ProofGallery(c: CandidateDto, isAdmin: Boolean) {
 
 /** Candidate editor: current pictures (hide, show or delete them right away) and new pictures to add (uploaded when Save is tapped). */
 @Composable
+private fun ProofCheckRow(label: String, checked: Boolean, enabled: Boolean, onChange: (Boolean) -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clickable(enabled = enabled) { onChange(!checked) }) {
+        Checkbox(checked = checked, onCheckedChange = null, enabled = enabled)
+        Spacer(Modifier.width(8.dp))
+        Text(label, fontSize = 12.sp)
+    }
+}
+
+@Composable
 fun ProofSection(candidateId: Int?, drafts: androidx.compose.runtime.snapshots.SnapshotStateList<ProofDraft>, online: Boolean, onError: (String?) -> Unit) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -1271,16 +1280,19 @@ fun ProofSection(candidateId: Int?, drafts: androidx.compose.runtime.snapshots.S
     var issuedOn by remember { mutableStateOf("") }
     var viewing by remember { mutableStateOf<ProofDto?>(null) }
     var busy by remember { mutableStateOf(false) }
+    var nameOk by remember { mutableStateOf(false) }
+    var titleOk by remember { mutableStateOf(false) }
     LaunchedEffect(candidateId, reload) {
         if (candidateId != null) try { existing = Net.api.listProofs(candidateId) } catch (t: kotlinx.coroutines.CancellationException) { throw t } catch (t: Exception) { }
     }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         if (uri != null) {
             val b = compressPostImage(ctx, uri)
-            if (b == null) onError("That picture could not be read. Try another one.")
+            if (!nameOk || !titleOk) onError("Tick both checks first: the name matches the candidate and the title matches the claim")
+            else if (b == null) onError("That picture could not be read. Try another one.")
             else {
                 val inCat = existing.count { it.category == category } + drafts.count { it.category == category }
-                if (inCat >= 6) onError("At most 6 documents for each category") else { drafts.add(ProofDraft(category, caption.trim(), b, issuer.trim(), issuedOn.trim())); caption = ""; onError(null) }
+                if (inCat >= 6) onError("At most 6 documents for each category") else { drafts.add(ProofDraft(category, caption.trim(), b, issuer.trim(), issuedOn.trim(), true, true)); caption = ""; nameOk = false; titleOk = false; onError(null) }
             }
         }
     }
@@ -1297,13 +1309,23 @@ fun ProofSection(candidateId: Int?, drafts: androidx.compose.runtime.snapshots.S
                         Text(p.caption.ifBlank { "No caption" }, fontSize = 11.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         val src = proofSource(p.issuer, p.issuedOn)
                         if (src.isNotBlank()) Text(src, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        if (p.status == "rejected") Text("Hidden from students", fontSize = 11.sp, color = MaterialTheme.colorScheme.error)
+                        if (p.duplicateOf.isNotEmpty()) Text("Same picture is also used for: " + p.duplicateOf.joinToString(", "), fontSize = 11.sp, color = MaterialTheme.colorScheme.error)
+                        ProofCheckRow("Name matches the candidate", p.nameOk, !busy && online) { v -> busy = true; scope.launch {
+                            try { Net.api.patchProof(p.id, ProofPatchReq(nameOk = v)); reload++ }
+                            catch (t: kotlinx.coroutines.CancellationException) { throw t } catch (t: Exception) { onError("Could not update the document. Check the connection.") }
+                            busy = false } }
+                        ProofCheckRow("Title matches the claim", p.titleOk, !busy && online) { v -> busy = true; scope.launch {
+                            try { Net.api.patchProof(p.id, ProofPatchReq(titleOk = v)); reload++ }
+                            catch (t: kotlinx.coroutines.CancellationException) { throw t } catch (t: Exception) { onError("Could not update the document. Check the connection.") }
+                            busy = false } }
+                        if (p.status == "rejected") Text("Hidden from students until both checks are ticked", fontSize = 11.sp, color = MaterialTheme.colorScheme.error)
+                        else if (!p.verifiedBy.isNullOrBlank()) Text("Verified by " + p.verifiedBy + (p.verifiedAt?.take(10)?.let { " on $it" } ?: ""), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     TextButton(enabled = !busy && online, onClick = {
                         busy = true
                         scope.launch {
                             try { Net.api.patchProof(p.id, ProofPatchReq(status = if (p.status == "rejected") "verified" else "rejected")); reload++ }
-                            catch (t: kotlinx.coroutines.CancellationException) { throw t } catch (t: Exception) { onError("Could not update the document. Check the connection.") }
+                            catch (t: kotlinx.coroutines.CancellationException) { throw t } catch (t: retrofit2.HttpException) { onError(if (t.code() == 422) "Tick both checks (name matches, title matches) before showing it" else "Could not update the document.") } catch (t: Exception) { onError("Could not update the document. Check the connection.") }
                             busy = false
                         }
                     }) { Text(if (p.status == "rejected") "Show" else "Hide") }
@@ -1347,6 +1369,10 @@ fun ProofSection(candidateId: Int?, drafts: androidx.compose.runtime.snapshots.S
         }
         if (issuerChoice == OTHER_OPTION) OutlinedTextField(issuerOther, { issuerOther = cleanText(it, 80) }, label = { Text("Specify who issued it") },
             singleLine = true, enabled = online, modifier = Modifier.fillMaxWidth())
+        Text("Check the certificate yourself before adding it", fontSize = 12.sp, fontWeight = FontWeight.Medium)
+        ProofCheckRow("Name matches the candidate", nameOk, online) { nameOk = it }
+        ProofCheckRow("Title matches the claim", titleOk, online) { titleOk = it }
+        Text("A certificate is shown to students only when both are ticked. Your admin number and the date are saved with it.", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         OutlinedButton(onClick = { picker.launch("image/*") }, enabled = online, modifier = Modifier.fillMaxWidth()) { Text("Choose certificate picture") }
     }
     viewing?.let { ProofViewer(it) { viewing = null } }
