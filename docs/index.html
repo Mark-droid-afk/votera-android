@@ -120,7 +120,7 @@ input[type=checkbox]{width:auto}
 .sw input::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .15s}
 .sw input:checked{background:var(--maroon)}:root[data-theme=dark] .sw input:checked{background:var(--pri)}.sw input:checked::after{left:21px}
 .empty{text-align:center;color:var(--mut);padding:26px 10px}
-.proofs{display:flex;gap:8px;overflow-x:auto}.pf{flex:none;width:88px}.proof{width:88px;height:88px;border-radius:10px;background:var(--chip) center/cover;cursor:pointer}
+.proofs{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x proximity}.pf{flex:none;width:200px;scroll-snap-align:start}.pf .proof{background-size:contain;background-repeat:no-repeat}.proof{width:200px;height:150px;border-radius:10px;background:var(--chip) center/cover;cursor:pointer}
 hr{border:0;border-top:1px solid var(--line);margin:10px 0}
 .lg-d{display:none}:root[data-theme=dark] .lg-d{display:block}:root[data-theme=dark] .lg-l{display:none}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .lg-d{display:block}:root:not([data-theme=light]) .lg-l{display:none}}
