@@ -8,8 +8,10 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.animation.core.animateRectAsState
 import androidx.compose.animation.core.snap
+import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.composed
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.BlendMode
@@ -1201,14 +1203,31 @@ fun ProofThumb(p: ProofDto, size: androidx.compose.ui.unit.Dp = 88.dp, height: a
 fun ProofViewer(p: ProofDto, onClose: () -> Unit) {
     var bmp by remember(p.id) { mutableStateOf(ProofCache.get(p.id)) }
     LaunchedEffect(p.id) { if (bmp == null) bmp = ProofCache.load(p.id) }
-    AlertDialog(
-        onDismissRequest = onClose,
-        title = { Text(proofCategoryName(p.category) + if (p.status == "rejected") " (hidden from students)" else "") },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                val b = bmp
-                if (b != null) Image(bitmap = b, contentDescription = p.caption.ifBlank { "Certificate" }, contentScale = ContentScale.FillWidth, modifier = Modifier.fillMaxWidth())
-                else Text("Loading the picture...")
+    var scale by remember(p.id) { mutableStateOf(1f) }
+    var offset by remember(p.id) { mutableStateOf(Offset.Zero) }
+    androidx.compose.ui.window.Dialog(onDismissRequest = onClose, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
+        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
+            Column(Modifier.fillMaxSize().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(proofCategoryName(p.category) + if (p.status == "rejected") " (hidden from students)" else "", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                    TextButton(onClick = onClose) { Text("Close") }
+                }
+                Box(Modifier.weight(1f).fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(MaterialTheme.colorScheme.surfaceVariant)
+                    .pointerInput(p.id) {
+                        detectTransformGestures { _, pan, zoom, _ ->
+                            scale = (scale * zoom).coerceIn(1f, 5f)
+                            val mx = size.width * (scale - 1f) / 2f; val my = size.height * (scale - 1f) / 2f
+                            offset = if (scale <= 1f) Offset.Zero else Offset((offset.x + pan.x * scale).coerceIn(-mx, mx), (offset.y + pan.y * scale).coerceIn(-my, my))
+                        }
+                    }
+                    .pointerInput(p.id) { detectTapGestures(onDoubleTap = { if (scale > 1f) { scale = 1f; offset = Offset.Zero } else scale = 2.5f }) },
+                    contentAlignment = Alignment.Center) {
+                    val b = bmp
+                    if (b != null) Image(bitmap = b, contentDescription = p.caption.ifBlank { "Certificate" }, contentScale = ContentScale.Fit,
+                        modifier = Modifier.fillMaxSize().graphicsLayer(scaleX = scale, scaleY = scale, translationX = offset.x, translationY = offset.y))
+                    else Text("Loading the picture...")
+                }
+                Text("Pinch or double-tap to zoom. Drag to move around.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (p.caption.isNotBlank()) Text(p.caption, fontWeight = FontWeight.Medium)
                 val src = proofSource(p.issuer, p.issuedOn)
                 if (src.isNotBlank()) Text("Issued: $src", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -1216,8 +1235,8 @@ fun ProofViewer(p: ProofDto, onClose: () -> Unit) {
                     Text("Checked by the administrator on ${proofDay(p.verifiedAt)}" + if (!p.verifiedBy.isNullOrBlank()) " (${p.verifiedBy})" else "",
                         fontSize = 12.sp, color = GREEN)
             }
-        },
-        confirmButton = { TextButton(onClick = onClose) { Text("Close") } })
+        }
+    }
 }
 
 /** Candidate profile: the certificate pictures, grouped by Achievements, Leadership and Community. */
@@ -1237,11 +1256,12 @@ fun ProofGallery(c: CandidateDto, isAdmin: Boolean) {
             PROOF_CATEGORIES.forEach { (key, label) ->
                 val items = list.filter { it.category == key }
                 if (items.isNotEmpty()) {
-                    Text(label + " (${items.size})", fontWeight = FontWeight.Medium, fontSize = 13.sp)
-                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(label + " (${items.size})" + if (items.size > 1) "  swipe to see more" else "", fontWeight = FontWeight.Medium, fontSize = 13.sp)
+                    val tileW = ((LocalConfiguration.current.screenWidthDp - 64) * (if (items.size > 1) 0.86f else 1f)).dp
+                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         items.forEach { p ->
-                            Column(Modifier.width(200.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                ProofThumb(p, 200.dp, 150.dp) { open = p }
+                            Column(Modifier.width(tileW), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                ProofThumb(p, tileW, tileW * 0.75f) { open = p }
                                 if (p.caption.isNotBlank()) Text(p.caption, fontSize = 11.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
                                 val src = proofSource(p.issuer, p.issuedOn)
                                 if (src.isNotBlank()) Text(src, fontSize = 10.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurfaceVariant)
