@@ -184,7 +184,7 @@ h2{margin:4px 0 12px}h3{font-size:16px;margin:0 0 8px}
 .how{display:flex;align-items:center;min-height:48px;cursor:pointer}.how svg{transition:transform .15s}.how.open svg{transform:rotate(180deg)}
 .welcome .pg{font-size:16px}
 input[type=range]{min-height:0}
-</style>
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}@media (max-width:360px){.ptabs button,.chip{font-size:13px}}</style>
 </head>
 <body>
 <noscript><p style="padding:20px">VotEra needs JavaScript. Please turn it on in your browser.</p></noscript>
@@ -604,7 +604,7 @@ function howToVote() {
   const done = S.vs && S.vs.complete, open = S.election && S.election.status === "open";
   const st = [["1", "Read the candidates", "Tap a candidate to read the platform. Use the Compare tab to see two or more side by side."], ["2", done ? "You have voted" : open ? "Cast your vote" : "Voting opens soon", done ? "Your receipt is saved on this screen." : "Open a candidate and tap Select. When you have chosen, tap Review ballot and submit. You vote once for each position, such as President and Vice President."], ["3", "Watch the results", "The Results tab updates live with totals. Individual votes are not shown."]];
   const chev = '<svg class="i s" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';
-  return `<div class="card"><div class="how ${S.howOpen ? "open" : ""}" data-act="howTog" role="button" aria-expanded="${!!S.howOpen}" tabindex="0"><h3 class="grow" style="margin:0">How to vote</h3>${chev}</div>${!S.howOpen ? "" : st.map(([n, h, b], i) => `<div class="row" style="align-items:flex-start;margin:8px 0"><span class="num ${i === 1 && done ? "g" : ""}">${i === 1 && done ? ICON.check : n}</span><div><div class="b sm">${h}</div><div class="xs mut">${b}</div></div></div>`).join("")}</div>`;
+  return `<div class="card"${S.howOpen ? "" : ' style="padding-top:2px;padding-bottom:2px"'}><div class="how ${S.howOpen ? "open" : ""}" data-act="howTog" role="button" aria-expanded="${!!S.howOpen}" tabindex="0"><h3 class="grow" style="margin:0">How to vote</h3>${chev}</div>${!S.howOpen ? "" : st.map(([n, h, b], i) => `<div class="row" style="align-items:flex-start;margin:8px 0"><span class="num ${i === 1 && done ? "g" : ""}">${i === 1 && done ? ICON.check : n}</span><div><div class="b sm">${h}</div><div class="xs mut">${b}</div></div></div>`).join("")}</div>`;
 }
 const votedFor = position => S.vs && S.vs.positions.find(p => p.voted && posKey(p.position) === posKey(position));
 
