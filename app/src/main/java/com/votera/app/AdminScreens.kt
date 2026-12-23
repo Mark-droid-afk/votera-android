@@ -585,6 +585,7 @@ fun AdminAudit(vm: AppVM) {
 }
 
 // ----- Voters: who has and has not voted -----
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 fun AdminVoters(vm: AppVM) {
     var showImport by remember { mutableStateOf(false) }
@@ -611,7 +612,16 @@ fun AdminVoters(vm: AppVM) {
                     Spacer(Modifier.width(8.dp))
                     Button(onClick = { showImport = true }) { Icon(VIcons.Download, contentDescription = null, Modifier.size(16.dp)); Spacer(Modifier.width(4.dp)); Text("Upload sheet") }
                 }
+                Spacer(Modifier.height(0.dp))
+            }
+        }
+        stickyHeader {
+            Box(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background).padding(vertical = 4.dp)) {
                 OutlinedTextField(q, { q = it }, label = { Text("Search name, student number or program") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            }
+        }
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 val ctx = LocalContext.current
                 val missing = vm.voters.filter { !it.hasVoted }
                 OutlinedButton(onClick = {
@@ -637,7 +647,7 @@ fun AdminVoters(vm: AppVM) {
         }
         if (rows.isEmpty()) item { Empty("No matches.") }
         items(rows, key = { it.studentNumber }) { v ->
-            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(MaterialTheme.colorScheme.surfaceContainer)
+            Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(RoundedCornerShape(10.dp)).background(MaterialTheme.colorScheme.surfaceContainer)
                 .clickable(enabled = !vm.busy) { vm.openVoterProfile(v.studentNumber) }.padding(12.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 Avatar(v.fullName, v.studentNumber.hashCode(), 36.dp)
