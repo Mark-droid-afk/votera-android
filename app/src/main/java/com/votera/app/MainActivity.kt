@@ -1169,7 +1169,7 @@ fun CandidatesTab(vm: AppVM, onOpen: (Int) -> Unit) {
                                 })
                         }
                     }
-                    if (groups.size > 3) Box(Modifier.align(Alignment.CenterEnd).width(20.dp).height(48.dp).background(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(Color.Transparent, MaterialTheme.colorScheme.background))))
+                    if (groups.size > 3) Box(Modifier.align(Alignment.CenterEnd).width(14.dp).height(48.dp).background(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(Color.Transparent, MaterialTheme.colorScheme.background))))
                   }
                 }
                 val (pos, list) = groups[sel]
