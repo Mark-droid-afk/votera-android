@@ -59,6 +59,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -672,7 +673,7 @@ fun LiveBadge(state: String) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(7.dp).clip(CircleShape).background(color))
         Spacer(Modifier.width(5.dp))
-        Text(label, fontSize = 11.sp, color = Color.White)
+        Text(label, fontSize = 12.sp, color = Color.White)
     }
 }
 
@@ -725,10 +726,13 @@ fun ScoreBar(label: String, weight: String, value: Double?) {
 }
 
 @Composable
-fun Block(title: String, body: String) {
+fun Block(title: String, body: String, clamp: Boolean = false) {
+    var more by remember { mutableStateOf(false) }
+    val long = clamp && body.length > 280
     Column {
         Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
-        Text(body.ifBlank { "-" })
+        Text(body.ifBlank { "-" }, maxLines = if (long && !more) 6 else Int.MAX_VALUE, overflow = TextOverflow.Ellipsis)
+        if (long) TextButton(onClick = { more = !more }, contentPadding = PaddingValues(0.dp)) { Text(if (more) "Show less" else "Read more") }
     }
 }
 
@@ -863,7 +867,7 @@ fun AppShell(vm: AppVM) {
                             if (left > 0) BadgedBox(badge = { Badge { Text("$left") } }) { Icon(t.icon, contentDescription = "${t.label}, $left positions left to vote") }
                             else Icon(t.icon, contentDescription = t.label)
                         },
-                        label = { Text(t.label, fontSize = 11.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) },
+                        label = { Text(t.label, fontSize = 12.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) },
                         colors = NavigationBarItemDefaults.colors(
                             selectedIconColor = MaterialTheme.colorScheme.primary,
                             selectedTextColor = MaterialTheme.colorScheme.primary,
@@ -987,7 +991,7 @@ fun LoginScreen(vm: AppVM) {
     }
     Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 12.dp), verticalArrangement = Arrangement.Center) {
         // Tapping the logo five times opens the connection settings (kept out of sight for students).
-        Logo(170.dp, Modifier.align(Alignment.CenterHorizontally).clickable { taps++; if (taps >= 5) { showServer = true; taps = 0 } })
+        Logo(128.dp, Modifier.align(Alignment.CenterHorizontally).clickable { taps++; if (taps >= 5) { showServer = true; taps = 0 } })
         Spacer(Modifier.height(8.dp))
         Text(if (admin) "Administrator login for election staff" else "Simulated Supreme Student Council election, PUP Quezon City",
             Modifier.padding(bottom = 16.dp).align(Alignment.CenterHorizontally), fontSize = 13.sp, textAlign = TextAlign.Center)
@@ -1043,7 +1047,7 @@ fun LoginScreen(vm: AppVM) {
         }
         Spacer(Modifier.height(24.dp))
         Text("Research prototype for PUP Quezon City. Candidates and data are fictional. " +
-            "Participation is voluntary and responses are kept confidential (R.A. 10173).", fontSize = 11.sp,
+            "Participation is voluntary and responses are kept confidential (R.A. 10173).", fontSize = 12.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
     }
@@ -1150,6 +1154,7 @@ fun CandidatesTab(vm: AppVM, onOpen: (Int) -> Unit) {
                 val sel = groups.indexOfFirst { posKey(it.first) == vm.positionTab }.let { if (it < 0) 0 else it }
                 val isStudent = vm.user?.role == "student"
                 item(key = "pos-tabs") {
+                  Box {
                     ScrollableTabRow(selectedTabIndex = sel, modifier = Modifier.tourTarget("positions"), edgePadding = 0.dp, containerColor = androidx.compose.ui.graphics.Color.Transparent) {
                         groups.forEachIndexed { i, (pos, list) ->
                             val m = vm.voteStatus?.positions?.firstOrNull { posKey(it.position) == posKey(pos) }
@@ -1159,11 +1164,13 @@ fun CandidatesTab(vm: AppVM, onOpen: (Int) -> Unit) {
                                         Text(ellipsize(posShort(pos), 14), maxLines = 1, fontSize = 13.sp)
                                         if (isStudent && m?.voted == true) { Spacer(Modifier.width(4.dp)); Icon(VIcons.Check, contentDescription = "Voted", tint = GREEN, modifier = Modifier.size(14.dp)) }
                                         else if (isStudent && vm.picks[posKey(pos)] != null) { Spacer(Modifier.width(4.dp)); Box(Modifier.size(8.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary)) }
-                                        else { Spacer(Modifier.width(4.dp)); Text("${list.size}", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                                        else { Spacer(Modifier.width(4.dp)); Text("${list.size}", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                                     }
                                 })
                         }
                     }
+                    if (groups.size > 3) Box(Modifier.align(Alignment.CenterEnd).width(20.dp).height(48.dp).background(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(Color.Transparent, MaterialTheme.colorScheme.background))))
+                  }
                 }
                 val (pos, list) = groups[sel]
                 val mine = vm.voteStatus?.positions?.firstOrNull { posKey(it.position) == posKey(pos) }
@@ -1226,7 +1233,7 @@ private fun CandidateCard(c: CandidateDto, votedForThis: Boolean, onOpen: () -> 
             Spacer(Modifier.width(8.dp))
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 CredRing(c.credibilityScore, 48.dp, 4.dp)
-                Text("credibility", fontSize = 10.sp, maxLines = 1, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("credibility", fontSize = 12.sp, maxLines = 1, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
@@ -1239,7 +1246,9 @@ fun CandidateDetail(c: CandidateDto, vm: AppVM, onBack: () -> Unit, onVote: () -
     val open = vm.election?.status == "open"
     val mine = vm.voteStatus?.positions?.firstOrNull { posKey(it.position) == posKey(c.position) }
     val voted = mine?.voted == true  // already voted for THIS position
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+    val picked = vm.picks[posKey(c.position)] == c.id
+    Column(Modifier.fillMaxSize()) {
+    Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
         TextButton(onClick = onBack) { Icon(VIcons.Back, contentDescription = null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Back to candidates") }
         if (isStudent && open && !voted) StepStrip(1)
@@ -1260,7 +1269,7 @@ fun CandidateDetail(c: CandidateDto, vm: AppVM, onBack: () -> Unit, onVote: () -
         }
         if (isAdmin && c.mostSimilarName != null) Text("Most similar to: ${c.mostSimilarName} (${fmt((c.highestSimilarity ?: 0.0) * 100)}%)",
             fontSize = 13.sp, fontWeight = FontWeight.Medium)
-        Block("Platform / manifesto", c.manifesto)
+        Block("Platform / manifesto", c.manifesto, clamp = true)
         Block("Verified achievements", c.achievements)
         ProofBadge(c.proofAchievements)
         Block("Leadership experience", c.leadership)
@@ -1295,8 +1304,10 @@ fun CandidateDetail(c: CandidateDto, vm: AppVM, onBack: () -> Unit, onVote: () -
                     fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
-        val picked = vm.picks[posKey(c.position)] == c.id
-        if (isStudent) Button(onClick = { if (picked) vm.unpick(c.position) else onVote() }, enabled = open && !voted, modifier = Modifier.fillMaxWidth(),
+    }
+    if (isStudent) Surface(tonalElevation = 3.dp, shadowElevation = 6.dp, modifier = Modifier.fillMaxWidth()) {
+      Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Button(onClick = { if (picked) vm.unpick(c.position) else onVote() }, enabled = open && !voted, modifier = Modifier.fillMaxWidth(),
             colors = if (picked) ButtonDefaults.buttonColors(containerColor = GREEN) else ButtonDefaults.buttonColors()) {
             Text(when {
                 voted && mine?.candidateId == c.id -> "You voted for ${ellipsize(c.fullName, 20)}"
@@ -1306,8 +1317,10 @@ fun CandidateDetail(c: CandidateDto, vm: AppVM, onBack: () -> Unit, onVote: () -
                 else -> "Select ${ellipsize(c.fullName, 22)} for ${c.position}"
             }, maxLines = 2)
         }
-        if (isStudent && open && !voted) Text("Selecting does not send your vote. You review everything first.", fontSize = 11.sp,
+        if (open && !voted) Text("Selecting does not send your vote. You review everything first.", fontSize = 12.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
+      }
+    }
     }
 }
 
@@ -1338,7 +1351,7 @@ fun ReceiptScreen(vm: AppVM, onResults: () -> Unit, onDone: () -> Unit) {
                     }
                     if (p.voted) {
                         Text(ellipsize(p.candidateName ?: "", 32), fontWeight = FontWeight.Bold, maxLines = 1)
-                        Text(p.transactionId ?: "", fontFamily = FontFamily.Monospace, fontSize = 11.sp)
+                        Text(p.transactionId ?: "", fontFamily = FontFamily.Monospace, fontSize = 13.sp)
                         OutlinedButton(onClick = { clip.setText(AnnotatedString(p.transactionId ?: "")); vm.message = "Transaction ID copied" }) {
                             Icon(VIcons.Copy, contentDescription = null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Copy ID", maxLines = 1)
                         }
@@ -1475,7 +1488,7 @@ fun ResultRow(r: ResultRowDto, candidate: CandidateDto?, showBar: Boolean) {
             Spacer(Modifier.width(8.dp))
             Text("${r.rank}. ${ellipsize(r.fullName, 22)}", Modifier.weight(1f), maxLines = 1, fontWeight = if (leader) FontWeight.Bold else FontWeight.Normal)
             if (leader) {
-                Text("Leading", fontSize = 11.sp, color = Color.Black, modifier = Modifier.clip(RoundedCornerShape(50)).background(GOLD)
+                Text("Leading", fontSize = 12.sp, color = Color.Black, modifier = Modifier.clip(RoundedCornerShape(50)).background(GOLD)
                     .padding(horizontal = 8.dp, vertical = 2.dp))
                 Spacer(Modifier.width(8.dp))
             }
@@ -1484,7 +1497,7 @@ fun ResultRow(r: ResultRowDto, candidate: CandidateDto?, showBar: Boolean) {
         if (showBar) {
             Spacer(Modifier.height(4.dp))
             Box(Modifier.fillMaxWidth().height(14.dp).clip(RoundedCornerShape(7.dp)).background(MaterialTheme.colorScheme.surfaceVariant)) {
-                Box(Modifier.fillMaxWidth(p).fillMaxHeight().background(color))
+                Box(Modifier.fillMaxWidth(p).fillMaxHeight().background(if (leader) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primary.copy(alpha = 0.55f)))
             }
         }
     }
@@ -1532,7 +1545,7 @@ fun ResultsTab(vm: AppVM) {
                         Box(Modifier.smoothEnter("res:$pos:${r.candidateId}:$resDir", i, resDir)) { ResultRow(r, vm.candidates.firstOrNull { it.id == r.candidateId }, showBar = mode == "bar") }
                     }
                 }
-                Text("Totals only. Individual choices are not shown to other students.", fontSize = 11.sp,
+                Text("Totals only. Individual choices are not shown to other students.", fontSize = 12.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
@@ -1542,10 +1555,14 @@ fun ResultsTab(vm: AppVM) {
 /** Three-step guide on the student home screen. */
 @Composable
 fun HowToVote(done: Boolean, open: Boolean) {
+    var expanded by remember { mutableStateOf(false) }
     Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("How to vote", style = MaterialTheme.typography.titleMedium)
-            listOf(
+        Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { expanded = !expanded }, verticalAlignment = Alignment.CenterVertically) {
+                Text("How to vote", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                Text(if (expanded) "Hide" else "Show", fontSize = 13.sp, color = MaterialTheme.colorScheme.primary)
+            }
+            if (expanded) listOf(
                 Triple("1", "Read the candidates", "Tap a candidate to read the platform. Use the Compare tab to see two or more side by side."),
                 Triple("2", if (done) "You have voted" else if (open) "Cast your vote" else "Voting opens soon", if (done) "Your receipt is saved on this screen." else "Open a candidate and tap Select. When you have chosen, tap Review ballot and submit. You vote once for each position, such as President and Vice President."),
                 Triple("3", "Watch the results", "The Results tab updates live with totals. Individual votes are not shown.")
@@ -1562,6 +1579,7 @@ fun HowToVote(done: Boolean, open: Boolean) {
                     }
                 }
             }
+            if (expanded) Spacer(Modifier.height(6.dp))
         }
     }
 }
@@ -1577,7 +1595,7 @@ private fun BallotBar(vm: AppVM) {
     val done = positions.size - left.size
     Card(Modifier.fillMaxWidth().tourTarget("ballot"), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
         Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp)) {
-            Text("Progress: ${done + selected} of ${positions.size} positions (${done} already submitted)", fontSize = 11.sp, maxLines = 1)
+            Text("Progress: ${done + selected} of ${positions.size} positions (${done} already submitted)", fontSize = 12.sp, maxLines = 1)
             Spacer(Modifier.height(4.dp))
             LinearProgressIndicator(progress = { if (positions.isEmpty()) 0f else (done + selected).toFloat() / positions.size }, modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)))
         }
@@ -1591,6 +1609,7 @@ private fun BallotBar(vm: AppVM) {
             }
             Button(onClick = { vm.showReview = true }, enabled = selected > 0) { Text("Review ballot", maxLines = 1) }
         }
+        if (selected == 0) Text("Choose at least one candidate to review your ballot.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp))
         OutlinedButton(onClick = { vm.showQuick = true }, modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 16.dp)) { Text("Vote all positions on one page", maxLines = 1) }
     }
 }
@@ -1617,7 +1636,7 @@ private fun QuickBallotSheet(vm: AppVM) {
                                 RadioButton(selected = vm.picks[key] == c.id, onClick = { vm.pick(c) })
                                 Column(Modifier.weight(1f)) {
                                     Text(ellipsize(c.fullName, 30), maxLines = 1)
-                                    Text(ellipsize(c.program, 34), fontSize = 11.sp, maxLines = 1, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(ellipsize(c.program, 34), fontSize = 12.sp, maxLines = 1, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                             }
                         }
@@ -1671,13 +1690,13 @@ private fun ReviewBallotSheet(vm: AppVM, onChange: () -> Unit) {
                     when {
                         p.voted -> Text("Voted", fontSize = 12.sp, color = GREEN, fontWeight = FontWeight.Medium, maxLines = 1)
                         cand != null -> TextButton(onClick = { vm.unpick(p.position) }) { Text("Remove", maxLines = 1) }
-                        else -> Text("Skipped", fontSize = 12.sp, maxLines = 1, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        else -> Text("Skipped", fontSize = 12.sp, maxLines = 1, color = (if (isDarkNow()) Color(0xFFE0A04A) else Color(0xFF9A6A00)))
                     }
                 }
             }
             if (skipped.isNotEmpty() && count > 0) {
                 Text("You skipped ${skipped.size} position${if (skipped.size == 1) "" else "s"}: ${skipped.joinToString(", ")}. That is allowed. You can vote for ${if (skipped.size == 1) "it" else "them"} later while the election is open.", fontSize = 13.sp,
-                    fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.error)
+                    fontWeight = FontWeight.Medium, color = (if (isDarkNow()) Color(0xFFE0A04A) else Color(0xFF9A6A00)))
             }
             Text("A recorded vote cannot be changed. Positions you skip stay open until the election closes.", fontSize = 13.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
