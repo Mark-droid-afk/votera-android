@@ -154,6 +154,36 @@ hr{border:0;border-top:1px solid var(--line);margin:10px 0}
 .stat{flex:1;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px}.stat b{display:block;font-size:20px;color:var(--pri)}.stat span{font-size:11px;color:var(--mut)}
 .ph{display:grid;place-items:center;height:130px;margin:0 auto 8px;color:var(--mut)}
 @media print{.phone{border:0;box-shadow:none;width:100%;height:auto}header,nav,.status,.notch{display:none}}
+/* ui2: spacing scale 4/8/12/16/24, min text 12, 44px targets, gray disabled, amber warnings */
+main{padding:16px}.sheet .body{padding:16px}.sheet .top b{font-size:18px}
+.card{border-radius:16px;padding:16px;margin-bottom:12px}
+.sm{font-size:13.5px}.xs{font-size:12px}.hint{font-size:12px}.tag{font-size:12px;padding:3px 10px}.pill{font-size:12px}
+header .live{font-size:12px}header button{min-width:44px;min-height:44px}
+nav.tabs button{font-size:12px;min-height:56px}
+.chip{min-height:40px;padding:8px 14px;font-size:13.5px}
+.chips{gap:8px;padding:2px 0 12px}
+.ptw{position:relative;margin:0 -16px 12px}.ptw .ptabs{margin:0}.ptw.more::after{content:"";position:absolute;right:0;top:0;bottom:1px;width:14px;background:linear-gradient(to right,transparent,var(--bg));pointer-events:none}
+.ptabs{margin:0 -16px 12px}.ptabs button{min-height:44px;font-size:13.5px}
+.btn{min-height:44px}.btn.sm{min-height:38px;padding:8px 14px}.btn.txt{min-height:36px}
+.btn:disabled,.btn.out:disabled{opacity:1;background:rgba(36,31,29,.12);color:rgba(36,31,29,.38);border-color:transparent}
+:root[data-theme=dark] .btn:disabled,:root[data-theme=dark] .btn.out:disabled{background:rgba(242,236,231,.12);color:rgba(242,236,231,.38)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .btn:disabled,:root:not([data-theme=light]) .btn.out:disabled{background:rgba(242,236,231,.12);color:rgba(242,236,231,.38)}}
+input,select,textarea{min-height:48px;padding:12px 14px}textarea{min-height:70px}.login input{min-height:52px}
+input[type=checkbox],input[type=radio]{min-height:0}
+.big-logo{height:96px;margin:8px auto 16px}
+.tl .s,.steps div,.ringw small{font-size:12px}.sw .grow>div:first-child{font-size:15px}
+h2{margin:4px 0 12px}h3{font-size:16px;margin:0 0 8px}
+.bar{height:10px}.bar.t{height:6px}.bar.r{height:12px}.bar.r.o>i{opacity:.55}
+.note{font-size:13.5px;padding:12px 14px}.note.amber{background:rgba(154,106,0,.13);color:var(--amber)}:root[data-theme=dark] .note.amber{background:rgba(224,160,74,.16)}
+.amb{color:var(--amber)}
+.mono.xs{font-size:13px}
+.card.tap.row{min-height:56px}.card.tap.row[data-act=open]{min-height:88px}
+.cmark{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut)}.cmark i{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
+.sbar{position:sticky;bottom:-16px;z-index:5;margin:16px -16px -16px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line)}
+.cl6{display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+.how{display:flex;align-items:center;min-height:48px;cursor:pointer}.how svg{transition:transform .15s}.how.open svg{transform:rotate(180deg)}
+.welcome .pg{font-size:16px}
+input[type=range]{min-height:0}
 </style>
 </head>
 <body>
@@ -426,7 +456,7 @@ function loginView() {
   ${st ? `<div class="sw"><div class="grow"><div>Remember my student number</div></div><input type="checkbox" data-act="remSn" ${S.set.rememberSn ? "checked" : ""}></div>` : ""}
   <button class="btn block" style="margin-top:8px" data-act="login" ${S.busy ? "disabled" : ""}>${S.busy ? "Checking..." : st ? "Continue" : "Continue as administrator"}</button>
   ${S.busy ? `<div class="xs mut">Logging in... If the server was asleep, this can take up to a minute. Please wait.</div>` : ""}
-  <div class="card" style="margin-top:12px"><div class="row"><i class="dot" style="width:9px;height:9px;border-radius:50%;background:${S.offline ? "var(--amber)" : "var(--green)"};display:inline-block"></i><div class="sm grow">${S.offline ? "No connection yet" : S.wake ? "The free server is waking up. Logging in can take up to a minute." : "Connected to the VotEra server"}</div></div><div class="xs mut" style="margin-top:4px">The server address is fixed: ${esc(API.replace(/^https?:\/\//, ""))}</div></div>
+  <div style="margin-top:16px"><div class="cmark"><i style="background:${S.offline ? "var(--amber)" : "var(--green)"}"></i><span>${S.offline ? "No connection yet" : S.wake ? "The free server is waking up. Logging in can take up to a minute." : "Connected to the VotEra server"}</span></div><div class="xs mut" style="margin:4px 0 0 17px">The server address is fixed: ${esc(API.replace(/^https?:\/\//, ""))}</div></div>
   <div class="xs mut" style="text-align:center;margin-top:10px">Research prototype for PUP Quezon City. Candidates and data are fictional. Participation is voluntary and responses are kept confidential (R.A. 10173).</div></div></main>`;
 }
 function otpView() {
@@ -568,12 +598,13 @@ function ballotBar() {
   const pos = S.vs.positions, left = pos.filter(p => !p.voted), sel = left.filter(p => S.picks[posKey(p.position)]).length, done = pos.length - left.length;
   const next = left.find(p => !S.picks[posKey(p.position)]);
   return `<div class="card tint" data-tour="ballot"><div class="bar t" style="margin-bottom:8px"><i style="width:${pos.length ? (done + sel) / pos.length * 100 : 0}%"></i></div>
-  <div class="row"><div class="grow"><div class="b">Your ballot</div><div class="xs">${sel} of ${left.length} open positions selected</div>${next ? `<button class="btn txt" style="padding:2px 0" data-act="nextPos" data-v="${esc(posKey(next.position))}">Next: ${esc(next.position)}</button>` : ""}</div><button class="btn" data-act="review" ${sel ? "" : "disabled"}>Review ballot</button></div><button class="btn out block" style="margin-top:8px" data-act="quick">Vote all positions on one page</button></div>`;
+  <div class="row"><div class="grow"><div class="b">Your ballot</div><div class="xs">${sel} of ${left.length} open positions selected</div>${next ? `<button class="btn txt" style="padding:2px 0" data-act="nextPos" data-v="${esc(posKey(next.position))}">Next: ${esc(next.position)}</button>` : ""}</div><button class="btn" style="flex:none" data-act="review" ${sel ? "" : "disabled"}>Review ballot</button></div>${sel ? "" : '<div class="xs mut" style="margin-top:8px">Choose at least one candidate to review your ballot.</div>'}<button class="btn out block" style="margin-top:12px" data-act="quick">Vote all positions on one page</button></div>`;
 }
 function howToVote() {
   const done = S.vs && S.vs.complete, open = S.election && S.election.status === "open";
   const st = [["1", "Read the candidates", "Tap a candidate to read the platform. Use the Compare tab to see two or more side by side."], ["2", done ? "You have voted" : open ? "Cast your vote" : "Voting opens soon", done ? "Your receipt is saved on this screen." : "Open a candidate and tap Select. When you have chosen, tap Review ballot and submit. You vote once for each position, such as President and Vice President."], ["3", "Watch the results", "The Results tab updates live with totals. Individual votes are not shown."]];
-  return `<div class="card"><h3>How to vote</h3>${st.map(([n, h, b], i) => `<div class="row" style="align-items:flex-start;margin:8px 0"><span class="num ${i === 1 && done ? "g" : ""}">${i === 1 && done ? ICON.check : n}</span><div><div class="b sm">${h}</div><div class="xs mut">${b}</div></div></div>`).join("")}</div>`;
+  const chev = '<svg class="i s" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';
+  return `<div class="card"><div class="how ${S.howOpen ? "open" : ""}" data-act="howTog" role="button" aria-expanded="${!!S.howOpen}" tabindex="0"><h3 class="grow" style="margin:0">How to vote</h3>${chev}</div>${!S.howOpen ? "" : st.map(([n, h, b], i) => `<div class="row" style="align-items:flex-start;margin:8px 0"><span class="num ${i === 1 && done ? "g" : ""}">${i === 1 && done ? ICON.check : n}</span><div><div class="b sm">${h}</div><div class="xs mut">${b}</div></div></div>`).join("")}</div>`;
 }
 const votedFor = position => S.vs && S.vs.positions.find(p => p.voted && posKey(p.position) === posKey(position));
 
@@ -594,7 +625,7 @@ function candList() {
 }
 function posTabs() {
   const groups = groupByPos(S.cands), cur = (groups.find(x => x.key === S.pos) || groups[0] || {}).key;
-  return `<div class="ptabs" data-tour="positions">${groups.map(g => { const v = votedFor(g.name), p = S.picks[g.key]; return `<button class="${g.key === cur ? "on" : ""}" data-act="posf" data-v="${esc(g.key)}">${esc(posShort(g.name))} ${v ? "✓" : p ? "•" : `<span class="mut">${g.items.length}</span>`}</button>`; }).join("")}</div>`;
+  return `<div class="ptw ${groups.length > 3 ? "more" : ""}"><div class="ptabs" data-tour="positions">${groups.map(g => { const v = votedFor(g.name), p = S.picks[g.key]; return `<button class="${g.key === cur ? "on" : ""}" data-act="posf" data-v="${esc(g.key)}">${esc(posShort(g.name))} ${v ? "✓" : p ? "•" : `<span class="mut">${g.items.length}</span>`}</button>`; }).join("")}</div></div>`;
 }
 function candidatesView() {
   return `${electionCard()}${ballotBar()}${!isAdmin() ? howToVote() : ""}
@@ -620,22 +651,22 @@ function proofGallery(c) {
 async function loadProofs(id) { try { (S.proofs = S.proofs || {})[id] = await api(`/candidates/${id}/proofs`); } catch (e) { (S.proofs = S.proofs || {})[id] = []; } rerenderLayers(); }
 function detailHtml(c) {
   const cp = completeness(c), v = votedFor(c.position), open = S.election && S.election.status === "open", picked = S.picks[posKey(c.position)] === c.id;
-  const blk = (t, x, n) => x ? `<div class="card"><h3>${t}</h3><div class="pre sm">${esc(x)}</div>${proofBadge(n)}</div>` : "";
+  const blk = (t, x, n, clamp) => { const long = clamp && x && x.length > 280; return x ? `<div class="card"><h3>${t}</h3><div class="pre sm ${long && !S.platOpen ? "cl6" : ""}">${esc(x)}</div>${long ? `<button class="btn txt" style="padding:2px 0" data-act="platMore">${S.platOpen ? "Show less" : "Read more"}</button>` : ""}${proofBadge(n)}</div>` : ""; };
   let act = "";
   if (!isAdmin()) act = v ? (v.candidate_id === c.id ? `<div class="note">You voted for ${esc(c.full_name)}. A recorded vote cannot be changed.</div>` : `<div class="note">You already voted for ${esc(c.position)}. A recorded vote cannot be changed.</div>`)
     : open ? `<button class="btn block ${picked ? "out" : ""}" data-act="pick" data-id="${c.id}">${picked ? "Selected. Tap to undo" : "Select " + esc(c.full_name) + " for " + esc(c.position)}</button><div class="xs mut" style="text-align:center;margin-top:6px">Selecting does not send your vote. You review everything first.</div>` : `<button class="btn block" disabled>Voting is not open</button>`;
   return `${!isAdmin() ? stepStrip(1) : ""}<div class="hero">${avatar(c, 80)}<div class="b" style="font-size:19px;margin-top:10px">${esc(c.full_name)}</div><div class="sm">${esc(c.position)}</div>${progChip(c.program)}<div style="margin-top:8px">${ring(c.credibility_score, 56, "credibility")}</div></div>
   ${!isAdmin() && c.flagged ? `<div class="note red">This manifesto is very similar to another candidate's. It is under review by the administrator, which is not a rejection.</div>` : ""}
   ${isAdmin() && c.most_similar_name ? `<div class="note">Most similar to: ${esc(c.most_similar_name)} (${fmt((c.highest_similarity || 0) * 100)}%)${c.flagged ? " | flagged" : ""} <button class="btn txt sm" data-act="sim" data-id="${c.id}">Compare texts</button></div>` : ""}
-  ${blk("Platform / manifesto", c.manifesto, 0)}${blk("Verified achievements", c.achievements, c.proof_achievements)}${blk("Leadership experience", c.leadership, c.proof_leadership)}${blk("Community involvement", c.community, c.proof_community)}${proofGallery(c)}${blk("Questions and answers", c.qa, 0)}
+  ${blk("Platform / manifesto", c.manifesto, 0, true)}${blk("Verified achievements", c.achievements, c.proof_achievements)}${blk("Leadership experience", c.leadership, c.proof_leadership)}${blk("Community involvement", c.community, c.proof_community)}${proofGallery(c)}${blk("Questions and answers", c.qa, 0)}
   ${c.video_url ? `<a class="btn out block" href="${esc(safeUrl(c.video_url))}" target="_blank" rel="noopener" style="margin-bottom:10px">Watch platform video</a>` : ""}
   <div class="card"><div class="row"><h3 class="grow">Profile completeness</h3><b class="${cp.filled === cp.total ? "okc" : "pri"}">${cp.filled} of ${cp.total}</b></div><div class="bar g" style="margin:6px 0"><i style="width:${cp.filled / cp.total * 100}%"></i></div><div class="xs mut">${cp.missing.length ? "Not provided yet: " + esc(cp.missing.join(", ")) : "Every part of this profile is filled in."}</div><div class="xs mut">This shows how much the candidate submitted. It is not part of the credibility score.</div></div>
   <div class="card"><h3>Credibility score</h3>${scoreBar("Originality", "35%", c.originality_score)}${scoreBar("Verified achievements", "30%", c.achievements_score)}${scoreBar("Leadership experience", "20%", c.leadership_score)}${scoreBar("Community involvement", "15%", c.community_score)}<hr>
   <div class="row"><b class="grow">Credibility Score</b><b class="pri" style="font-size:18px">${fmt(c.credibility_score)}</b></div><button class="btn txt" style="padding:4px 0" data-act="howCalc">${S.howCalc ? "Hide" : "How is this calculated?"}</button>${S.howCalc ? `<div class="xs mut">Originality = 100 minus the highest similarity (as a percent) between this manifesto and the other candidates' manifestos, found with TF-IDF and cosine similarity. The administrator scores achievements, leadership and community from validated documents. Credibility = 0.35 x originality + 0.30 x achievements + 0.20 x leadership + 0.15 x community. A similarity of 70% or higher is flagged for review only.</div>` : ""}</div>
-  <div style="margin-bottom:20px">${act}</div>`;
+  ${act ? `<div class="sbar">${act}</div>` : ""}`;
 }
 function openDetail(id) {
-  S.howCalc = false; (S.proofs = S.proofs || {})[id] = null;
+  S.howCalc = false; S.platOpen = false; (S.proofs = S.proofs || {})[id] = null;
   const get = () => S.cands.find(x => x.id === id);
   const L = pageDyn("Candidate profile", () => { const c = get(); return c ? detailHtml(c) : `<div class="empty">This candidate is no longer on the ballot.</div>`; }, {id: "detail"});
   L.cid = id; loadProofs(id); return L;
@@ -671,8 +702,8 @@ function reviewHtml() {
   const rows = S.vs.positions.map(p => ({p, c: p.voted ? null : S.cands.find(c => c.id === S.picks[posKey(p.position)])}));
   const n = rows.filter(r => r.c).length;
   return `<div class="top"><button data-act="back">${ICON.back}</button><b>Review your ballot</b></div><div class="body">${stepStrip(2)}
-  ${rows.map(({p, c}) => `<div class="card row">${c ? avatar(c, 40) : ""}<div class="grow"><div class="xs mut">${esc(p.position)}</div>${p.voted ? `<div class="b sm">${esc(p.candidate_name || "")}</div>` : c ? `<div class="b sm">${esc(c.full_name)}</div>` : `<div class="sm mut">Skipped for now</div>`}</div>${p.voted ? '<span class="tag ok">Voted</span>' : c ? `<button class="btn out sm" data-act="unpick" data-v="${esc(posKey(p.position))}">Remove</button>` : ""}</div>`).join("")}
-  ${skippedNames().length && n ? `<div class="note red"><b>You skipped ${skippedNames().length} position${skippedNames().length === 1 ? "" : "s"}:</b> ${esc(skippedNames().join(", "))}. That is allowed. You can vote for ${skippedNames().length === 1 ? "it" : "them"} later while the election is open.</div>` : ""}
+  ${rows.map(({p, c}) => `<div class="card row">${c ? avatar(c, 40) : ""}<div class="grow"><div class="xs mut">${esc(p.position)}</div>${p.voted ? `<div class="b sm">${esc(p.candidate_name || "")}</div>` : c ? `<div class="b sm">${esc(c.full_name)}</div>` : `<div class="sm amb">Skipped for now</div>`}</div>${p.voted ? '<span class="tag ok">Voted</span>' : c ? `<button class="btn out sm" data-act="unpick" data-v="${esc(posKey(p.position))}">Remove</button>` : ""}</div>`).join("")}
+  ${skippedNames().length && n ? `<div class="note amber"><b>You skipped ${skippedNames().length} position${skippedNames().length === 1 ? "" : "s"}:</b> ${esc(skippedNames().join(", "))}. That is allowed. You can vote for ${skippedNames().length === 1 ? "it" : "them"} later while the election is open.</div>` : ""}
   <div class="note">A recorded vote cannot be changed. Positions you skip stay open until the election closes.</div>
   <div class="row"><button class="btn out grow" data-act="back">Go back</button><button class="btn grow" data-act="trySubmit" id="sv" ${n ? "" : "disabled"}>Submit ${n} vote${n === 1 ? "" : "s"}</button></div></div>`;
 }
@@ -701,7 +732,7 @@ function receiptHtml() {
   ${vs.positions.map(p => `<div class="card"><div class="row"><div class="grow xs mut">${esc(p.position)}</div><span class="tag ${p.voted ? "ok" : ""}">${p.voted ? "Voted" : "Not voted yet"}</span></div>${p.voted ? `<div class="b">${esc(p.candidate_name || "")}</div><div class="xs mut">Transaction ID</div><div class="mono xs">${esc(p.transaction_id)}</div><button class="btn out sm" style="margin-top:6px" data-act="copy" data-v="${esc(p.transaction_id)}">Copy ID</button>` : ""}</div>`).join("")}
   <div class="xs mut" style="margin:6px 0 10px">Each Transaction ID is a SHA-256 hash. It proves your vote was recorded without showing who you voted for to anyone else. Keep it as your receipt.</div>
   <button class="btn block" data-act="toResults">View live results</button>
-  ${done && S.election && S.election.survey_url ? `<a class="btn block" href="${esc(safeUrl(S.election.survey_url))}" target="_blank" rel="noopener">Open the post-pilot survey</a>` : ""}
+  ${done && S.election && S.election.survey_url ? `<a class="btn out block" href="${esc(safeUrl(S.election.survey_url))}" target="_blank" rel="noopener">Open the post-pilot survey</a>` : ""}
   <button class="btn out block" data-act="printReceipt">Print or save as PDF</button><button class="btn out block" data-act="verify">Verify a receipt</button>${done ? `<button class="btn out block" data-act="feedback">Rate VotEra</button>` : ""}
   <button class="btn txt block" data-act="back">${done ? "Done" : "Back to the ballot"}</button><div style="height:12px"></div></div>`;
 }
@@ -749,8 +780,8 @@ function compareView() {
 const catColor = c => ({Urgent: "#C62828", Schedule: "#D4A033", Reminder: "#1F6F8B", Rules: "#720927", Results: "#2E7D32"}[c] || "#777");
 function postCard(p) {
   const open = S.postOpen && S.postOpen[p.id], long = p.body.length > 140;
-  return `<div class="stub"><div class="st" style="background:${catColor(p.category)}"></div><div class="in"><div class="row"><span class="vlogo">V</span><div class="grow"><div class="xs b">VotEra Election Committee</div><div class="xs mut">${p.scheduled ? "Scheduled for " + esc(localTime(p.publish_at)) : timeAgo(p.created_at)}${p.pinned ? " | Pinned" : ""}</div></div><span class="tag" style="background:${catColor(p.category)}22;color:${catColor(p.category)}">${esc(p.category)}</span></div>
-  ${p.image_version > 0 ? `<div class="proof" style="margin-top:8px;height:150px;width:100%" data-photo="a:${p.id}:${p.image_version}"></div>` : ""}<div class="b" style="margin-top:8px">${esc(p.title)}</div><div class="dash"></div>
+  return `<div class="stub"><div class="st" style="background:${catColor(p.category)}"></div><div class="in"><div class="row"><span class="vlogo">V</span><div class="grow"><div class="xs b">VotEra Election Committee</div><div class="xs mut">${p.scheduled ? "Scheduled for " + esc(localTime(p.publish_at)) : timeAgo(p.created_at)}</div></div>${p.pinned ? '<span class="tag gold">Pinned</span>' : ""}<span class="tag" style="background:${catColor(p.category)}22;color:${catColor(p.category)}">${esc(p.category)}</span></div>
+  ${p.image_version > 0 ? `<div class="proof" style="margin-top:8px;height:150px;width:100%" data-photo="a:${p.id}:${p.image_version}"></div>` : ""}<div class="b" style="margin-top:8px;font-size:16px">${esc(p.title)}</div><div class="dash"></div>
   <div class="sm pre">${esc(long && !open ? p.body.slice(0, 140) + "..." : p.body)}</div>${long ? `<button class="btn txt" style="padding:2px 0" data-act="postMore" data-id="${p.id}">${open ? "Show less" : "Read more"}</button>` : ""}
   ${isAdmin() ? `<div class="row" style="margin-top:8px"><button class="btn out sm" data-act="pinPost" data-id="${p.id}">${p.pinned ? "Unpin" : "Pin"}</button><button class="btn out red sm" data-act="delPost" data-id="${p.id}">Delete</button></div>` : ""}</div></div>`;
 }
@@ -770,7 +801,7 @@ function resultsView() {
   const rows = (groups[S.resPos] || []).slice().sort((a, b) => a.rank - b.rank), top = rows[0] ? rows[0].votes : 0, total = rows.reduce((s, x) => s + x.votes, 0);
   let chart;
   if (S.resChart === "donut") { let acc = 0; const seg = rows.map((x, i) => { const a = acc, b = acc + (total ? x.votes / total * 100 : 0); acc = b; return `${PALETTE[i % 7]} ${a}% ${b}%`; }); chart = `<div class="donut" style="background:${total ? `conic-gradient(${seg.join(",")})` : "var(--line)"}"></div>${rows.map((x, i) => `<div class="lg"><i style="background:${PALETTE[i % 7]}"></i><span class="grow">${esc(x.full_name)}</span><b>${x.votes} (${fmt(x.percent)}%)</b></div>`).join("")}`; }
-  else chart = rows.map(x => `<div style="margin:10px 0"><div class="row sm"><span class="grow">${x.rank}. ${esc(x.full_name)}${x.rank === 1 && top > 0 ? ' <span class="tag ok">Leading</span>' : ""}</span><b>${x.votes} vote${x.votes === 1 ? "" : "s"} (${fmt(x.percent)}%)</b></div><div class="bar"><i style="width:${x.percent}%"></i></div></div>`).join("");
+  else chart = rows.map(x => `<div style="margin:10px 0"><div class="row sm"><span class="grow">${x.rank}. ${esc(x.full_name)}${x.rank === 1 && top > 0 ? ' <span class="tag ok">Leading</span>' : ""}</span><b>${x.votes} vote${x.votes === 1 ? "" : "s"} (${fmt(x.percent)}%)</b></div><div class="bar r ${x.rank === 1 && top > 0 ? "" : "o"}"><i style="width:${x.percent}%"></i></div></div>`).join("");
   return `<div class="card"><div class="row"><h3 class="grow">Turnout</h3>${statusPill(r.election)}</div><div class="b" style="font-size:22px">${fmt(t.turnout_percent)}%</div><div class="xs mut">${t.votes_cast} of ${t.eligible_voters} eligible students voted</div><div class="bar" style="margin-top:6px"><i style="width:${Math.min(100, t.turnout_percent)}%"></i></div></div>
   <div class="chips">${poss.map(p => `<button class="chip ${p === S.resPos ? "on" : ""}" data-act="resPos" data-v="${esc(p)}">${esc(posShort(p))}</button>`).join("")}</div>
   <div class="card"><div class="row"><h3 class="grow">${esc(S.resPos)}</h3><div class="seg" style="margin:0;width:150px"><button class="${S.resChart === "bars" ? "on" : ""}" data-act="chart" data-v="bars">Bars</button><button class="${S.resChart === "donut" ? "on" : ""}" data-act="chart" data-v="donut">Donut</button></div></div>${rows.length ? chart : '<div class="empty">No votes yet.</div>'}</div>
@@ -805,13 +836,14 @@ function adminInsights() {
   <div class="card"><h3>Student feedback</h3>${!fb || !fb.count ? '<div class="sm">No feedback yet. Students send it from Settings.</div>' : `<div class="xs mut">${fb.count} response${fb.count === 1 ? "" : "s"}, average out of 5</div>${[["Ease of use", fb.ease], ["Clarity", fb.clarity], ["Trust", fb.trust], ["Overall", fb.overall]].map(([l, v]) => `<div class="row sm"><span class="grow">${l}</span><b>${fmt(v)}</b></div>`).join("")}${(fb.comments || []).slice(0, 5).map(x => `<div class="xs mut" style="margin-top:4px">"${esc(ell(x.comment, 80))}" (${esc(ell(x.program, 16))})</div>`).join("")}`}</div>`;
 }
 function adminOverview() {
-  const e = S.election, t = S.results && S.results.turnout, q = S.quota, l = secsLeft();
+  const e = S.election, t = S.results && S.results.turnout, q = S.quota, l = secsLeft(), I = adminInsights().split(/\n\s*(?=<div class="card"><h3>)/);
   return `<div class="card"><div class="row"><h3 class="grow">Election status</h3>${statusPill(e)}</div><div class="chips" style="margin-top:6px">${["upcoming", "open", "closed"].map(s => `<button class="chip ${e && e.status === s ? "on" : ""}" data-act="setStatus" data-v="${s}">${Cap(s)}</button>`).join("")}</div><div class="xs mut">Students see a status change on their screens right away.</div></div>
+  ${I[1]}${I[0]}
   <div class="card"><h3>Automatic closing time</h3><div class="sm">${l != null ? (e.status === "open" ? "Voting closes in " : "A closing time is set. ") + cdText() : "None set. The election stays open until you close it."}</div><div class="chips" style="margin-top:6px">${[[30, "30 min"], [60, "1 hour"], [180, "3 hours"], [1440, "1 day"]].map(([m, lb]) => `<button class="chip" data-act="sched" data-v="${m}">${lb}</button>`).join("")}${l != null ? `<button class="chip" data-act="sched" data-v="0">Clear</button>` : ""}</div><div class="xs mut">Counts down from now. Students see the countdown, and voting closes by itself at zero.</div></div>
   <div class="srow">${stat("votes cast", t ? t.votes_cast : 0)}${stat("eligible voters", t ? t.eligible_voters : 0)}${stat("turnout", fmt(t ? t.turnout_percent : 0) + "%")}</div>
   <div class="card"><h3>Turnout per program</h3>${S.turnout.length ? S.turnout.map(r => `<div style="margin:8px 0"><div class="row sm"><span class="grow">${esc(ell(r.program, 22))}</span><span>${r.voted}/${r.eligible} (${fmt(r.percent)}%)</span></div><div class="bar t"><i style="width:${Math.min(100, r.percent)}%"></i></div></div>`).join("") : '<div class="sm">No data yet.</div>'}</div>
-  ${adminInsights()}
   <div class="card"><h3>Flagged manifestos for review</h3>${S.flagged.length ? S.flagged.map(x => `<div class="sm">${esc(ell(x.full_name, 22))}: ${fmt((x.highest_similarity || 0) * 100)}% similar to ${esc(ell(x.most_similar_name || "another candidate", 22))}</div>`).join("") : '<div class="sm">None flagged.</div>'}<div class="xs mut">Flagged at 70% similarity or higher. A flag does not reject a candidate.</div></div>
+  ${I[2]}
   <div class="card"><div class="row"><h3 class="grow">Pilot respondents</h3>${q ? `<b class="pri">${q.finished_total} of ${q.target_total}</b>` : ""}</div><div class="xs mut">Target respondents per program (Table 1) against students who have voted for every position.</div>${q ? q.rows.map(r => `<div style="margin:6px 0"><div class="row xs"><span class="grow">${esc(ell(r.program, 30))}</span><b class="${r.finished >= r.target ? "okc" : ""}">${r.finished} / ${r.target}${r.started > r.finished ? `  (+${r.started - r.finished} started)` : ""}</b></div><div class="bar t"><i style="width:${r.target ? Math.min(100, r.finished / r.target * 100) : 0}%"></i></div></div>`).join("") + (q.positions === 0 ? '<div class="xs err">No published candidates yet, so no one can finish a ballot.</div>' : "") : '<div class="xs">Loading...</div>'}</div>
   <div class="card"><h3>Tools</h3><button class="btn out block" data-act="previewBallot">Preview the student ballot</button><button class="btn out block" data-act="exportCsv">${ICON.dl} Export vote list (CSV)</button><button class="btn out block" data-act="backup">${ICON.dl} Backup everything (JSON)</button><button class="btn out block" data-act="demoFill" ${e && e.status === "open" ? "" : "disabled"}>Demo mode: add 20 sample votes</button><div class="xs mut">Demo mode votes for accounts that have not voted, so the live charts can be shown. Reset the election afterwards.</div><button class="btn out block" data-act="creds">Create credentials sheet (new passwords)</button><div class="xs mut">Gives every student a new random password and a sheet you can print or send. It replaces the old passwords.</div><button class="btn red block" data-act="resetElection">Reset election</button></div>`;
 }
@@ -853,11 +885,11 @@ function editorOpen(c) {
   <label class="f">Position</label><select id="ed_s" data-act="edPos"><option value="">Choose a position</option>${SSC.map(p => `<option ${p.name === ipos && !custom ? "selected" : ""}>${esc(p.name)}</option>`).join("")}<option ${custom ? "selected" : ""}>Other (type your own)</option></select><div id="ed_scp" style="${custom ? "" : "display:none"}"><label class="f">Custom position name</label><input id="ed_st" data-clean="60" maxlength="60" value="${esc(custom ? ipos : "")}"><div class="hint">Example: Sports Councilor</div></div><div class="xs mut" id="ed_duty">${!custom && findPos(ipos) ? esc(findPos(ipos).duty) : ""}</div>
   <label class="f">Manifesto</label><textarea id="ed_m" maxlength="2000" rows="4">${esc(c ? c.manifesto : "")}</textarea><label class="f">Verified achievements</label><textarea id="ed_a" maxlength="600" rows="2">${esc(c ? c.achievements : "")}</textarea><label class="f">Leadership experience</label><textarea id="ed_l" maxlength="600" rows="2">${esc(c ? c.leadership : "")}</textarea><label class="f">Community involvement</label><textarea id="ed_c" maxlength="600" rows="2">${esc(c ? c.community : "")}</textarea>
   <label class="f">Platform video link (optional)</label><input id="ed_v" data-trim="1" maxlength="300" value="${esc(c && c.video_url || "")}"><label class="f">Questions and answers (optional)</label><textarea id="ed_q" maxlength="1500" rows="3">${esc(c && c.qa || "")}</textarea><div class="hint">Example: Q: Why are you running? A: To ...</div>
-  <h3 style="margin-top:12px">Proof documents</h3><div class="xs mut">Upload a picture of each certificate so the claims above have proof. Up to 6 for each category.</div><div id="proofSec">${proofSec()}</div>
-  <h3 style="margin-top:12px">Scores 0 to 100 (optional now, can be entered later)</h3><div class="row">${[["sa", "Ach.", c && c.achievements_score], ["sl", "Lead.", c && c.leadership_score], ["sc", "Comm.", c && c.community_score]].map(([k, l, v]) => `<div class="grow"><label class="f" style="margin-top:0">${l}</label><input type="number" min="0" max="100" id="ed_${k}" value="${v ?? ""}"></div>`).join("")}</div>
+  <h3 style="margin-top:24px">Proof documents</h3><div class="xs mut">Upload a picture of each certificate so the claims above have proof. Up to 6 for each category.</div><div id="proofSec">${proofSec()}</div>
+  <h3 style="margin-top:24px">Scores 0 to 100 (optional now, can be entered later)</h3><div class="row">${[["sa", "Ach.", c && c.achievements_score], ["sl", "Lead.", c && c.leadership_score], ["sc", "Comm.", c && c.community_score]].map(([k, l, v]) => `<div class="grow"><label class="f" style="margin-top:0">${l}</label><input type="number" min="0" max="100" id="ed_${k}" value="${v ?? ""}"></div>`).join("")}</div>
   ${!c ? `<div class="sw"><div class="grow"><div>Save as draft</div><div class="xs mut">Hidden from students until you publish it.</div></div><input type="checkbox" id="ed_d"></div>` : ""}
   <div class="xs mut">Saving recalculates TF-IDF similarity and credibility for every candidate.</div><div class="xs err" id="ed_err"></div>
-  <div class="row" style="margin:10px 0 20px"><button class="btn out grow" data-act="back">Cancel</button><button class="btn grow" data-act="edSave" id="edSave">Save</button></div></div>`;
+  <div class="sbar"><div class="row"><button class="btn out grow" data-act="back">Cancel</button><button class="btn grow" data-act="edSave" id="edSave">Save</button></div></div></div>`;
   const L = openLayer(html, {id: "editor", onClose: () => { S.ed = null; }}); E.L = L;
   if (c) api(`/candidates/${c.id}/proofs`).then(p => { E.existing = p; refreshProofSec(); }).catch(() => {});
 }
@@ -907,7 +939,7 @@ function adminVoters() {
   l = l.filter(v => (S.vFilter === "all" || (S.vFilter === "voted") === v.has_voted) && (!S.vProg || v.program === S.vProg) && (!q || v.full_name.toLowerCase().includes(q) || v.student_number.toLowerCase().includes(q) || v.program.toLowerCase().includes(q)));
   const total = l.length, miss = S.voters.filter(v => !v.has_voted).length; l = l.slice(0, S.vShow);
   return `<div class="row"><div class="grow"><h3 style="margin:0">Voters</h3><div class="xs mut">${voted} of ${S.voters.length} have voted</div></div><button class="btn out sm" data-act="addOne">${ICON.plus} One</button><button class="btn sm" data-act="importSheet">${ICON.dl} Upload sheet</button></div>
-  <input id="vq" placeholder="Search name, student number or program" value="${esc(S.vQuery)}" data-in="vQuery" style="margin:8px 0"><button class="btn out block" data-act="shareMissing" ${miss ? "" : "disabled"}>Share list of ${miss} who have not voted</button>
+  <div style="position:sticky;top:-16px;z-index:6;background:var(--bg);padding:8px 0"><input id="vq" placeholder="Search name, student number or program" value="${esc(S.vQuery)}" data-in="vQuery"></div><button class="btn out block" data-act="shareMissing" ${miss ? "" : "disabled"}>Share list of ${miss} who have not voted</button>
   <div class="chips" style="margin-top:8px">${[["all", "All"], ["voted", "Voted"], ["not", "Not yet"]].map(([id, lb]) => `<button class="chip ${S.vFilter === id ? "on" : ""}" data-act="vFilter" data-v="${id}">${lb}</button>`).join("")}</div>
   <div class="chips"><button class="chip ${S.vProg ? "" : "on"}" data-act="vProg" data-v="">All programs</button>${progs.map(p => `<button class="chip ${S.vProg === p ? "on" : ""}" data-act="vProg" data-v="${esc(p)}">${esc(p)}</button>`).join("")}</div><div class="xs mut" style="margin-bottom:6px">Tap a student to see a quick profile</div>
   ${l.length ? l.map(v => `<div class="card tap row" data-act="voter" data-id="${esc(v.student_number)}" style="padding:10px">${avName(v.full_name, v.student_number, 36)}<div class="grow"><div class="sm b">${esc(ell(v.full_name, 28))}</div><div class="xs mut">${esc(v.student_number)} | ${esc(ell(v.program, 20))}${v.respondent_code ? " | " + esc(v.respondent_code) : ""}</div></div><span class="xs b ${v.has_voted ? "okc" : "mut"}">${v.positions_total > 1 && v.positions_voted > 0 ? `Voted ${v.positions_voted}/${v.positions_total}` : v.has_voted ? "Voted" : "Not yet"}</span></div>`).join("") : '<div class="empty">No matches.</div>'}${total > l.length ? `<button class="btn out block" data-act="more">Show more</button>` : ""}`;
@@ -1000,7 +1032,7 @@ const A = {
   qpick: t => { const c = cand(t.dataset.id); S.picks[posKey(c.position)] = c.id; rer(); },
   review: () => reviewBallot(), quick: openQuick, quickReview: () => { closeLayer(); reviewBallot(); }, submitVotes, trySubmit,
   nextPos: t => { S.pos = t.dataset.v; S.query = ""; render(); }, posf: t => { S.pos = t.dataset.v; S.duty = false; render(); },
-  duty: () => { S.duty = !S.duty; render(); }, sort: t => { S.sort = t.dataset.v; render(); },
+  howTog: () => { S.howOpen = !S.howOpen; render(); }, platMore: () => { S.platOpen = !S.platOpen; rerenderLayers(); }, duty: () => { S.duty = !S.duty; render(); }, sort: t => { S.sort = t.dataset.v; render(); },
   receipt: openReceipt, receiptFromDlg: () => { closeLayer(); openReceipt(); }, copy: t => copyText(t.dataset.v), toResults: () => { closeAllLayers(); S.tab = "results"; render(); },
   printReceipt: receiptPrint, verify: verifyDialog, verifyTx, feedback: feedbackDialog,
   rate: t => { S.fbv[t.dataset.k] = +t.dataset.v; const L = layers.find(l => l.rate); if (L) L.rate(); },
