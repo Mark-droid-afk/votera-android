@@ -236,14 +236,14 @@ fun AdminActivity(vm: AppVM) {
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text("Signed in now (${vm.sessions.size})", style = MaterialTheme.typography.titleMedium)
-                    Text("Accounts active in the last ${vm.sessionsMinutes} minutes. End session signs that account out at its next request.", fontSize = 11.sp,
+                    Text("Accounts active in the last ${vm.sessionsMinutes} minutes. End session signs that account out at its next request.", fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                     if (vm.sessions.isEmpty()) Text("Nobody else is signed in.", fontSize = 13.sp)
                     vm.sessions.forEach { u ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
                                 Text(ellipsize(u.fullName, 26) + if (u.role == "admin") " (admin)" else "", fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1)
-                                Text("${u.studentNumber} | seen ${u.lastSeen?.let { timeAgo(it) } ?: "-"}", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text("${u.studentNumber} | seen ${u.lastSeen?.let { timeAgo(it) } ?: "-"}", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             if (u.studentNumber != vm.user?.studentNumber) TextButton(onClick = { vm.endSession(u.studentNumber) }, enabled = !vm.locked) {
                                 Text("End", color = MaterialTheme.colorScheme.error)
@@ -258,7 +258,7 @@ fun AdminActivity(vm: AppVM) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text("Activity log", style = MaterialTheme.typography.titleMedium)
                 Text("A read-only record of sign-ins, failed attempts, status changes and administrator actions. It never shows passwords, " +
-                    "one-time codes or who a student voted for. Times use your phone's time zone.", fontSize = 11.sp,
+                    "one-time codes or who a student voted for. Times use your phone's time zone.", fontSize = 12.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     FilterChip(selected = !vm.auditOnlyProblems, onClick = { vm.auditOnlyProblems = false }, label = { Text("All") })
@@ -285,7 +285,7 @@ fun AdminActivity(vm: AppVM) {
                             color = if (a.ok) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error)
                         Text(listOf(a.actor, a.role).filter { it.isNotBlank() }.joinToString(" | "), fontSize = 12.sp)
                         if (a.detail.isNotBlank()) Text(a.detail, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text(localTime(a.at), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(localTime(a.at), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
@@ -327,7 +327,7 @@ fun AdminSelfTest(vm: AppVM) {
                                 Spacer(Modifier.width(8.dp))
                                 Column {
                                     Text(c.name, fontSize = 13.sp, fontWeight = FontWeight.Medium)
-                                    if (c.detail.isNotBlank()) Text(c.detail, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    if (c.detail.isNotBlank()) Text(c.detail, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                             }
                         }
@@ -385,7 +385,7 @@ fun MatchMe(vm: AppVM) {
                         Spacer(Modifier.width(10.dp))
                         Column(Modifier.weight(1f)) {
                             Text(ellipsize(c.fullName, 24), fontWeight = FontWeight.Bold, maxLines = 1)
-                            Text("Official credibility ${fmt(c.credibilityScore)}", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text("Official credibility ${fmt(c.credibilityScore)}", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         Text(fmt(mine), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                     }
@@ -394,7 +394,7 @@ fun MatchMe(vm: AppVM) {
             }
         }
         val missing = vm.candidates.filter { c -> listOf(c.originalityScore, c.achievementsScore, c.leadershipScore, c.communityScore).any { it == null } }
-        if (missing.isNotEmpty()) Text("Not included yet (scores still being verified): " + missing.joinToString { it.fullName }, fontSize = 11.sp,
+        if (missing.isNotEmpty()) Text("Not included yet (scores still being verified): " + missing.joinToString { it.fullName }, fontSize = 12.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
@@ -429,7 +429,7 @@ fun ProgramChip(program: String) {
     Row(Modifier.clip(RoundedCornerShape(50)).background(c.copy(alpha = 0.18f)).padding(horizontal = 8.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(7.dp).clip(CircleShape).background(c))
         Spacer(Modifier.width(5.dp))
-        Text(ellipsize(program, 12), fontSize = 11.sp, maxLines = 1)
+        Text(ellipsize(program, 12), fontSize = 12.sp, maxLines = 1)
     }
 }
 
@@ -442,7 +442,7 @@ fun ElectionTimeline(status: String, onColor: Color) {
         steps.forEachIndexed { i, (_, label) ->
             Box(Modifier.size(10.dp).clip(CircleShape).background(if (i <= now) MaterialTheme.colorScheme.primary else onColor.copy(alpha = 0.3f)))
             Spacer(Modifier.width(4.dp))
-            Text(label, fontSize = 11.sp, fontWeight = if (i == now) FontWeight.Bold else FontWeight.Normal, color = onColor)
+            Text(label, fontSize = 12.sp, fontWeight = if (i == now) FontWeight.Bold else FontWeight.Normal, color = onColor)
             if (i < steps.lastIndex) Box(Modifier.weight(1f).padding(horizontal = 6.dp).height(2.dp).background(if (i < now) MaterialTheme.colorScheme.primary else onColor.copy(alpha = 0.3f)))
         }
     }
@@ -458,7 +458,7 @@ fun StepStrip(step: Int) {
             val on = n <= step
             Box(Modifier.size(22.dp).clip(CircleShape).background(if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant), contentAlignment = Alignment.Center) {
                 if (n < step) Icon(VIcons.Check, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(14.dp))
-                else Text("$n", fontSize = 11.sp, color = if (on) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant)
+                else Text("$n", fontSize = 12.sp, color = if (on) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Spacer(Modifier.width(6.dp))
             Text(l, fontSize = 12.sp, fontWeight = if (n == step) FontWeight.Bold else FontWeight.Normal)
@@ -596,7 +596,7 @@ fun HelpCenter(onBack: () -> Unit, onTour: () -> Unit) {
                             listOf(35f to PALETTE[0], 30f to PALETTE[1], 20f to PALETTE[2], 15f to PALETTE[3]).forEach { (w, c) -> Box(Modifier.weight(w).fillMaxHeight().background(c)) }
                         }
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            listOf("Originality 35", "Achievements 30", "Leadership 20", "Community 15").forEach { Text(it, fontSize = 10.sp) }
+                            listOf("Originality 35", "Achievements 30", "Leadership 20", "Community 15").forEach { Text(it, fontSize = 12.sp) }
                         }
                     }
                 }
@@ -702,7 +702,7 @@ fun CategoryChip(category: String) {
     Row(Modifier.clip(RoundedCornerShape(50)).background(c.copy(alpha = 0.16f)).padding(horizontal = 8.dp, vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(7.dp).clip(CircleShape).background(c))
         Spacer(Modifier.width(5.dp))
-        Text(category, fontSize = 11.sp, maxLines = 1)
+        Text(category, fontSize = 12.sp, maxLines = 1)
     }
 }
 
@@ -736,12 +736,13 @@ fun PostCard(a: AnnouncementDto, onPin: (() -> Unit)? = null, onDelete: (() -> U
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
                         Text("VotEra Election Committee", fontWeight = FontWeight.Bold, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        if (a.scheduled && a.publishAt != null) Text("Scheduled for " + localTime(a.publishAt), fontSize = 11.sp, maxLines = 1,
+                        if (a.scheduled && a.publishAt != null) Text("Scheduled for " + localTime(a.publishAt), fontSize = 12.sp, maxLines = 1,
                             fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.error)
-                        else Text(timeAgo(a.createdAt) + if (a.pinned) "  |  Pinned" else "", fontSize = 11.sp, maxLines = 1,
+                        else Text(timeAgo(a.createdAt), fontSize = 12.sp, maxLines = 1,
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Spacer(Modifier.width(8.dp))
+                    if (a.pinned) { Text("Pinned", fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, color = if (isDarkNow()) Color(0xFFE0A04A) else Color(0xFF9A6A00), modifier = Modifier.clip(RoundedCornerShape(50)).background(GOLD.copy(alpha = 0.22f)).padding(horizontal = 8.dp, vertical = 3.dp)); Spacer(Modifier.width(6.dp)) }
                     CategoryChip(a.category)
                 }
                 PostImage(a)
@@ -846,7 +847,7 @@ fun AdminPosts(vm: AppVM) {
                         vm.postAnnouncement(title.trim(), body.trim(), category, pinned, image, if (delayMin > 0) delayMin else null)
                         title = ""; body = ""; category = "General"; pinned = false; image = null; delayMin = 0
                     }, enabled = title.isNotBlank() && !vm.locked, modifier = Modifier.fillMaxWidth()) { Text(if (delayMin > 0) "Schedule post" else "Post") }
-                    Text("Students see new posts right away. Pictures are shrunk before they are sent.", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Students see new posts right away. Pictures are shrunk before they are sent.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
@@ -919,7 +920,7 @@ fun VerifyReceiptDialog(vm: AppVM, onDismiss: () -> Unit) {
 private fun RatingRow(label: String, hint: String, value: Int, onChange: (Int) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(label, fontSize = 14.sp, fontWeight = FontWeight.Medium)
-        Text(hint, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(hint, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             (1..5).forEach { n ->
                 Box(Modifier.size(44.dp).clip(CircleShape)
@@ -993,13 +994,13 @@ private fun CheckLine(done: Boolean, text: String) {
 
 /** Setup checklist (ticks itself), warnings (ties, one-candidate positions, flagged manifestos) and student feedback. */
 @Composable
-fun AdminInsights(vm: AppVM) {
+fun AdminInsights(vm: AppVM, part: Int = -1) {
     LaunchedEffect(Unit) { try { vm.feedbackSummary = Net.api.feedbackSummary() } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (t: Throwable) { } }
     val cands = vm.candidates
     val groups = groupByPosition(cands)
     val res = vm.results
-    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Card(Modifier.fillMaxWidth()) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (part == -1 || part == 0) Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Election checklist", style = MaterialTheme.typography.titleMedium)
                 CheckLine(cands.isNotEmpty(), "Candidates added (${cands.size})")
@@ -1016,7 +1017,7 @@ fun AdminInsights(vm: AppVM) {
             top > 0 && rows.count { it.votes == top } > 1
         }.map { it.first }
         val single = groups.filter { it.second.size == 1 }.map { it.first }
-        Card(Modifier.fillMaxWidth()) {
+        if (part == -1 || part == 1) Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text("Warnings", style = MaterialTheme.typography.titleMedium)
                 val noProof = cands.filter { !it.missingProof.isNullOrEmpty() }
@@ -1029,7 +1030,7 @@ fun AdminInsights(vm: AppVM) {
             }
         }
         val fb = vm.feedbackSummary
-        Card(Modifier.fillMaxWidth()) {
+        if (part == -1 || part == 2) Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text("Student feedback", style = MaterialTheme.typography.titleMedium)
                 if (fb == null || fb.count == 0) Text("No feedback yet. Students send it from Settings.", fontSize = 13.sp)
@@ -1127,7 +1128,7 @@ fun TourOverlay(tour: TourState, steps: List<TourStep>, onFinish: () -> Unit) {
         }
         Card(cardMod.padding(horizontal = 16.dp).widthIn(max = 420.dp).fillMaxWidth(), elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("${i + 1} of ${steps.size}", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("${i + 1} of ${steps.size}", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(s.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                 Text(s.body, fontSize = 14.sp)
                 Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -1262,10 +1263,10 @@ fun ProofGallery(c: CandidateDto, isAdmin: Boolean) {
                         items.forEach { p ->
                             Column(Modifier.width(tileW), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                 ProofThumb(p, tileW, tileW * 0.75f) { open = p }
-                                if (p.caption.isNotBlank()) Text(p.caption, fontSize = 11.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                if (p.caption.isNotBlank()) Text(p.caption, fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
                                 val src = proofSource(p.issuer, p.issuedOn)
-                                if (src.isNotBlank()) Text(src, fontSize = 10.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                if (isAdmin && p.status == "rejected") Text("Hidden", fontSize = 11.sp, color = MaterialTheme.colorScheme.error)
+                                if (src.isNotBlank()) Text(src, fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                if (isAdmin && p.status == "rejected") Text("Hidden", fontSize = 12.sp, color = MaterialTheme.colorScheme.error)
                             }
                         }
                     }
@@ -1326,7 +1327,7 @@ fun ProofSection(candidateId: Int?, drafts: androidx.compose.runtime.snapshots.S
     }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text("Proof documents", style = MaterialTheme.typography.titleSmall)
-        Text("Upload a picture of each certificate so the claims above have proof. Up to 6 for each category.", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("Upload a picture of each certificate so the claims above have proof. Up to 6 for each category.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (existing.isNotEmpty()) {
             Text("Already uploaded", fontSize = 12.sp, fontWeight = FontWeight.Medium)
             existing.forEach { p ->
@@ -1334,10 +1335,10 @@ fun ProofSection(candidateId: Int?, drafts: androidx.compose.runtime.snapshots.S
                     ProofThumb(p, 56.dp) { viewing = p }
                     Column(Modifier.weight(1f)) {
                         Text(proofCategoryName(p.category), fontSize = 12.sp, fontWeight = FontWeight.Medium)
-                        Text(p.caption.ifBlank { "No caption" }, fontSize = 11.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(p.caption.ifBlank { "No caption" }, fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         val src = proofSource(p.issuer, p.issuedOn)
-                        if (src.isNotBlank()) Text(src, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        if (p.duplicateOf.isNotEmpty()) Text("Same picture is also used for: " + p.duplicateOf.joinToString(", "), fontSize = 11.sp, color = MaterialTheme.colorScheme.error)
+                        if (src.isNotBlank()) Text(src, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        if (p.duplicateOf.isNotEmpty()) Text("Same picture is also used for: " + p.duplicateOf.joinToString(", "), fontSize = 12.sp, color = MaterialTheme.colorScheme.error)
                         ProofCheckRow("Name matches the candidate", p.nameOk, !busy && online) { v -> busy = true; scope.launch {
                             try { Net.api.patchProof(p.id, ProofPatchReq(nameOk = v)); reload++ }
                             catch (t: kotlinx.coroutines.CancellationException) { throw t } catch (t: Exception) { onError("Could not update the document. Check the connection.") }
@@ -1346,8 +1347,8 @@ fun ProofSection(candidateId: Int?, drafts: androidx.compose.runtime.snapshots.S
                             try { Net.api.patchProof(p.id, ProofPatchReq(titleOk = v)); reload++ }
                             catch (t: kotlinx.coroutines.CancellationException) { throw t } catch (t: Exception) { onError("Could not update the document. Check the connection.") }
                             busy = false } }
-                        if (p.status == "rejected") Text("Hidden from students until both checks are ticked", fontSize = 11.sp, color = MaterialTheme.colorScheme.error)
-                        else if (!p.verifiedBy.isNullOrBlank()) Text("Verified by " + p.verifiedBy + (p.verifiedAt?.take(10)?.let { " on $it" } ?: ""), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        if (p.status == "rejected") Text("Hidden from students until both checks are ticked", fontSize = 12.sp, color = MaterialTheme.colorScheme.error)
+                        else if (!p.verifiedBy.isNullOrBlank()) Text("Verified by " + p.verifiedBy + (p.verifiedAt?.take(10)?.let { " on $it" } ?: ""), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     TextButton(enabled = !busy && online, onClick = {
                         busy = true
@@ -1378,9 +1379,9 @@ fun ProofSection(candidateId: Int?, drafts: androidx.compose.runtime.snapshots.S
                     }
                     Column(Modifier.weight(1f)) {
                         Text(proofCategoryName(d.category), fontSize = 12.sp, fontWeight = FontWeight.Medium)
-                        Text(d.caption.ifBlank { "No caption" }, fontSize = 11.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(d.caption.ifBlank { "No caption" }, fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         val src = proofSource(d.issuer, d.issuedOn)
-                        if (src.isNotBlank()) Text(src, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        if (src.isNotBlank()) Text(src, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     TextButton(onClick = { drafts.removeAt(i) }) { Text("Remove") }
                 }
@@ -1400,7 +1401,7 @@ fun ProofSection(candidateId: Int?, drafts: androidx.compose.runtime.snapshots.S
         Text("Check the certificate yourself before adding it", fontSize = 12.sp, fontWeight = FontWeight.Medium)
         ProofCheckRow("Name matches the candidate", nameOk, online) { nameOk = it }
         ProofCheckRow("Title matches the claim", titleOk, online) { titleOk = it }
-        Text("A certificate is shown to students only when both are ticked. Your admin number and the date are saved with it.", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("A certificate is shown to students only when both are ticked. Your admin number and the date are saved with it.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         OutlinedButton(onClick = { picker.launch("image/*") }, enabled = online, modifier = Modifier.fillMaxWidth()) { Text("Choose certificate picture") }
     }
     pendingDup?.let { (d, dup) ->
@@ -1470,7 +1471,7 @@ fun CompletenessCard(c: CandidateDto) {
             LinearProgressIndicator(progress = { filled.toFloat() / total }, modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)))
             Text(if (missing.isEmpty()) "Every part of this profile is filled in." else "Not provided yet: " + missing.joinToString(", "),
                 fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text("This shows how much the candidate submitted. It is not part of the credibility score.", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("This shows how much the candidate submitted. It is not part of the credibility score.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
