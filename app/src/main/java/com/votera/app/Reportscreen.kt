@@ -124,7 +124,7 @@ fun AdminReport(vm: AppVM) {
                             fontSize = 12.sp, fontWeight = FontWeight.Medium)
                     }
                     Spacer(Modifier.height(6.dp))
-                    Text("Counted with a hash map and ordered with Quick Sort, highest to lowest.", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Counted with a hash map and ordered with Quick Sort, highest to lowest.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
@@ -146,7 +146,7 @@ fun AdminReport(vm: AppVM) {
                 Spacer(Modifier.height(6.dp))
                 Text("Credibility = originality x 35% + achievements x 30% + leadership x 20% + community x 15%. " +
                     "Docs = certificate pictures on file. Originality = 100 minus the highest cosine similarity x 100. A manifesto at 0.70 or higher is flagged for administrator review, which is not a rejection.",
-                    fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         Button(onClick = { shareReport(ctx, buildReportText(vm)) }, modifier = Modifier.fillMaxWidth()) { Text("Share report as text") }
