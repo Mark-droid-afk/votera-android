@@ -87,7 +87,7 @@ private fun StatCard(label: String, value: String, modifier: Modifier = Modifier
     Card(modifier) {
         Column(Modifier.padding(12.dp)) {
             Text(value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-            Text(label, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(label, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -102,7 +102,7 @@ fun AdminOverview(vm: AppVM) {
     var confirmCreds by remember { mutableStateOf(false) }
     val t = vm.results?.turnout
 
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -116,10 +116,12 @@ fun AdminOverview(vm: AppVM) {
                                 label = { Text(s.replaceFirstChar { it.uppercase() }) })
                         }
                     }
-                    Text("Students see a status change on their phones right away.", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Students see a status change on their phones right away.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
+        item { AdminInsights(vm, 1) }
+        item { AdminInsights(vm, 0) }
         item {
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -133,7 +135,7 @@ fun AdminOverview(vm: AppVM) {
                         }
                         if (vm.deadline != null) AssistChip(onClick = { vm.setSchedule(null) }, label = { Text("Clear") })
                     }
-                    Text("Counts down from now. Students see the countdown, and voting closes by itself at zero.", fontSize = 11.sp,
+                    Text("Counts down from now. Students see the countdown, and voting closes by itself at zero.", fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
@@ -163,7 +165,6 @@ fun AdminOverview(vm: AppVM) {
                 }
             }
         }
-        item { AdminInsights(vm) }
         item {
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -172,11 +173,12 @@ fun AdminOverview(vm: AppVM) {
                     vm.flagged.forEach {
                         Text("${ellipsize(it.fullName, 22)}: ${fmt((it.highestSimilarity ?: 0.0) * 100)}% similar to ${ellipsize(it.mostSimilarName ?: "another candidate", 22)}", fontSize = 13.sp)
                     }
-                    Text("Flagged at 70% similarity or higher. A flag does not reject a candidate.", fontSize = 11.sp,
+                    Text("Flagged at 70% similarity or higher. A flag does not reject a candidate.", fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
+        item { AdminInsights(vm, 2) }
         item {
             LaunchedEffect(vm.results?.turnout?.votesCast, vm.election?.status) { vm.loadQuota() }
             val q = vm.quota
@@ -186,7 +188,7 @@ fun AdminOverview(vm: AppVM) {
                         Text("Pilot respondents", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                         if (q != null) Text("${q.finishedTotal} of ${q.targetTotal}", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                     }
-                    Text("Target respondents per program (Table 1) against students who have voted for every position.", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Target respondents per program (Table 1) against students who have voted for every position.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     if (q == null) Text("Loading...", fontSize = 12.sp)
                     q?.rows?.forEach { r ->
                         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -199,7 +201,7 @@ fun AdminOverview(vm: AppVM) {
                                 modifier = Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(3.dp)))
                         }
                     }
-                    if (q != null && q.positions == 0) Text("No published candidates yet, so no one can finish a ballot.", fontSize = 11.sp, color = MaterialTheme.colorScheme.error)
+                    if (q != null && q.positions == 0) Text("No published candidates yet, so no one can finish a ballot.", fontSize = 12.sp, color = MaterialTheme.colorScheme.error)
                 }
             }
         }
@@ -230,12 +232,12 @@ fun AdminOverview(vm: AppVM) {
                         Text("Demo mode: add 20 sample votes")
                     }
                     Text("Demo mode votes for accounts that have not voted, so the live charts can be shown. Reset the election afterwards.",
-                        fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     OutlinedButton(onClick = { confirmCreds = true }, enabled = !vm.locked, modifier = Modifier.fillMaxWidth()) {
                         Text("Create credentials sheet (new passwords)")
                     }
                     Text("Gives every student a new random password and a sheet you can print or send. It replaces the old passwords.",
-                        fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Button(onClick = { confirmReset = true }, enabled = !vm.locked, modifier = Modifier.fillMaxWidth(),
                         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error, contentColor = MaterialTheme.colorScheme.onError)) {
                         Text("Reset election")
@@ -301,7 +303,7 @@ fun AdminOverview(vm: AppVM) {
                         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(MaterialTheme.colorScheme.surfaceContainer).padding(10.dp)) {
                             Text(g.first().position, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 2)
                             g.forEach { c -> Text("- ${ellipsize(c.fullName, 30)}", fontSize = 13.sp, maxLines = 1) }
-                            if (g.size == 1) Text("Only one candidate for this position", fontSize = 11.sp, color = MaterialTheme.colorScheme.error)
+                            if (g.size == 1) Text("Only one candidate for this position", fontSize = 12.sp, color = MaterialTheme.colorScheme.error)
                         }
                     }
                 }
@@ -351,7 +353,7 @@ fun AdminCandidates(vm: AppVM) {
                             Spacer(Modifier.width(10.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(ellipsize(c.fullName, 28), fontWeight = FontWeight.Bold, maxLines = 1)
-                                if (!c.published) Text("DRAFT - hidden from students", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.error)
+                                if (!c.published) Text("DRAFT - hidden from students", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.error)
                                 Text(c.position, fontSize = 12.sp, maxLines = 2)
                                 Text(ellipsize(c.program, 28), fontSize = 12.sp, maxLines = 1, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
@@ -460,7 +462,7 @@ fun CandidateEditor(initial: CandidateDto?, canSave: Boolean, onDismiss: () -> U
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         OutlinedButton(onClick = { picker.launch("image/*") }, enabled = canSave) { Text(if (preview != null || (initial?.photoVersion ?: 0) > 0) "Change photo" else "Choose photo") }
                         if (initial != null && initial.photoVersion > 0 && preview == null) TextButton(onClick = { confirmPhoto = true }, enabled = canSave) { Text("Remove photo") }
-                        Text("Square photos look best.", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("Square photos look best.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
                 OutlinedTextField(name, { name = cleanText(it, 60) }, label = { Text("Full name") }, singleLine = true, enabled = canSave, modifier = Modifier.fillMaxWidth())
@@ -485,7 +487,7 @@ fun CandidateEditor(initial: CandidateDto?, canSave: Boolean, onDismiss: () -> U
                 }
                 if (customPos) OutlinedTextField(position, { position = cleanText(it, 60) }, label = { Text("Custom position name") },
                     supportingText = { Text("${position.length}/60. Example: Sports Councilor") }, singleLine = true, enabled = canSave, modifier = Modifier.fillMaxWidth())
-                else findPosition(position)?.let { Text(it.duty, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 4,
+                else findPosition(position)?.let { Text(it.duty, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 4,
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
                 OutlinedTextField(manifesto, { manifesto = it.take(2000) }, label = { Text("Manifesto") }, supportingText = { Text("${manifesto.length}/2000") }, minLines = 3, enabled = canSave, modifier = Modifier.fillMaxWidth())
                 OutlinedTextField(ach, { ach = it.take(600) }, label = { Text("Verified achievements") }, supportingText = { Text("${ach.length}/600") }, enabled = canSave, modifier = Modifier.fillMaxWidth())
@@ -498,7 +500,7 @@ fun CandidateEditor(initial: CandidateDto?, canSave: Boolean, onDismiss: () -> U
                 ProofSection(initial?.id, proofDrafts, canSave) { error = it }
                 Text("Scores 0 to 100 (optional now, can be entered later)", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (initial != null) Text("Documents on file: achievements ${initial.proofAchievements}, leadership ${initial.proofLeadership}, community ${initial.proofCommunity}",
-                    fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     val kb = KeyboardOptions(keyboardType = KeyboardType.Decimal)
                     OutlinedTextField(sa, { sa = it }, label = { Text("Ach.") }, singleLine = true, keyboardOptions = kb, enabled = canSave, modifier = Modifier.weight(1f))
@@ -508,11 +510,11 @@ fun CandidateEditor(initial: CandidateDto?, canSave: Boolean, onDismiss: () -> U
                 if (initial == null) Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text("Save as draft", fontSize = 14.sp, fontWeight = FontWeight.Medium)
-                        Text("Hidden from students until you publish it.", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("Hidden from students until you publish it.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Switch(checked = asDraft, onCheckedChange = { asDraft = it }, enabled = canSave)
                 }
-                Text("Saving recalculates TF-IDF similarity and credibility for every candidate.", fontSize = 11.sp,
+                Text("Saving recalculates TF-IDF similarity and credibility for every candidate.", fontSize = 12.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (!canSave) Text("No connection. Saving is paused until the connection returns.", color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }
@@ -556,7 +558,7 @@ fun AdminAudit(vm: AppVM) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text("Vote audit (${vm.votes.size} votes)", style = MaterialTheme.typography.titleMedium)
                 Text("Visible to administrators only. Students see totals only. Handle this list as confidential under R.A. 10173. Times are UTC.",
-                    fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 OutlinedTextField(q, { q = it }, label = { Text("Search name, student number, program or candidate") }, singleLine = true,
                     modifier = Modifier.fillMaxWidth())
             }
@@ -570,11 +572,11 @@ fun AdminAudit(vm: AppVM) {
                         Spacer(Modifier.width(10.dp))
                         Column(Modifier.weight(1f)) {
                             Text(ellipsize(v.fullName.ifBlank { v.studentNumber }, 26), fontWeight = FontWeight.Bold, fontSize = 14.sp, maxLines = 1)
-                            Text("${v.studentNumber} | ${ellipsize(v.program, 20)}", fontSize = 11.sp, maxLines = 1, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text("${v.studentNumber} | ${ellipsize(v.program, 20)}", fontSize = 12.sp, maxLines = 1, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         Text(ellipsize(v.candidateName, 22), maxLines = 1, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, fontSize = 14.sp)
                     }
-                    Text("${ellipsize(posShort(v.position), 14)} | ${v.castAt.replace("T", " ").take(16)} | TX ${v.transactionId.take(8)}...", fontSize = 11.sp, maxLines = 1,
+                    Text("${ellipsize(posShort(v.position), 14)} | ${v.castAt.replace("T", " ").take(16)} | TX ${v.transactionId.take(8)}...", fontSize = 12.sp, maxLines = 1,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
@@ -630,7 +632,7 @@ fun AdminVoters(vm: AppVM) {
                         FilterChip(selected = programFilter == pr, onClick = { programFilter = if (programFilter == pr) "" else pr }, label = { Text(pr, maxLines = 1) })
                     }
                 }
-                Text("Tap a student to see a quick profile", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Tap a student to see a quick profile", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         if (rows.isEmpty()) item { Empty("No matches.") }
@@ -642,7 +644,7 @@ fun AdminVoters(vm: AppVM) {
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {
                     Text(ellipsize(v.fullName, 28), fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 1)
-                    Text("${v.studentNumber} | ${ellipsize(v.program, 20)}" + (v.respondentCode?.let { " | $it" } ?: ""), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("${v.studentNumber} | ${ellipsize(v.program, 20)}" + (v.respondentCode?.let { " | $it" } ?: ""), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Text(if (v.positionsTotal > 1 && v.positionsVoted > 0) "Voted ${v.positionsVoted}/${v.positionsTotal}" else if (v.hasVoted) "Voted" else "Not yet", fontSize = 12.sp, maxLines = 1,
                     color = if (v.hasVoted) GREEN else MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.Medium)
@@ -679,17 +681,17 @@ fun SimilarityDialog(r: SimilarityRes, onDismiss: () -> Unit) {
                     fontWeight = FontWeight.Medium, fontSize = 13.sp, color = if (r.flagged) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface)
                 if (r.other == null) Text("No other manifesto shares any distinctive words with this one.", fontSize = 13.sp)
                 else {
-                    Text("Shared distinctive words are highlighted. The most common words are ignored, and rarer shared words count more.", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Shared distinctive words are highlighted. The most common words are ignored, and rarer shared words count more.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     if (r.sharedTerms.isNotEmpty()) Text("Shared: " + r.sharedTerms.joinToString(", ") { it.term }, fontSize = 12.sp, fontWeight = FontWeight.Medium)
                     listOf(r.candidate, r.other).forEach { p ->
                         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(MaterialTheme.colorScheme.surfaceContainer).padding(10.dp)) {
                             Text(ellipsize(p.fullName, 30), fontWeight = FontWeight.Bold, fontSize = 13.sp, maxLines = 1)
-                            Text(p.position, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
+                            Text(p.position, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
                             Spacer(Modifier.height(4.dp))
                             Text(marked(p.manifesto.ifBlank { "(no manifesto)" }), fontSize = 13.sp)
                         }
                     }
-                    Text("A flag is a reason to read both texts, not a rejection. TF-IDF can miss reworded copying and can catch common campaign phrases.", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("A flag is a reason to read both texts, not a rejection. TF-IDF can miss reworded copying and can catch common campaign phrases.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         },
@@ -728,9 +730,9 @@ fun VoterProfileDialog(vm: AppVM, p: VoterProfileDto) {
                     color = if (p.positionsVoted > 0) GREEN else MaterialTheme.colorScheme.onSurfaceVariant)
                 p.votes.forEach { v ->
                     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(MaterialTheme.colorScheme.surfaceContainer).padding(10.dp)) {
-                        Text(v.position, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
+                        Text(v.position, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
                         Text(ellipsize(v.candidateName, 30), fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1)
-                        Text(v.transactionId.take(16) + "...", fontSize = 10.sp, fontFamily = FontFamily.Monospace, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(v.transactionId.take(16) + "...", fontSize = 12.sp, fontFamily = FontFamily.Monospace, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
                 if (confirmReset) {
@@ -824,7 +826,7 @@ fun VoterImportDialog(vm: AppVM, onDismiss: () -> Unit) {
                 Text(SHEET_COLUMNS, fontFamily = FontFamily.Monospace, fontSize = 12.sp, fontWeight = FontWeight.Bold,
                     modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(MaterialTheme.colorScheme.surfaceVariant).padding(10.dp))
                 Text("Example rows:", fontSize = 13.sp)
-                Text("2022-90251-CM-0,Juan Dela Cruz,BSIT,\n2022-90252-CM-0,Maria Santos,BSBA - HRM,mypass123", fontFamily = FontFamily.Monospace, fontSize = 11.sp,
+                Text("2022-90251-CM-0,Juan Dela Cruz,BSIT,\n2022-90252-CM-0,Maria Santos,BSBA - HRM,mypass123", fontFamily = FontFamily.Monospace, fontSize = 12.sp,
                     modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(MaterialTheme.colorScheme.surfaceVariant).padding(10.dp))
                 Text("Rules", fontWeight = FontWeight.Medium, fontSize = 13.sp)
                 Text("- Student number format: YYYY-NNNNN-CM-N (for example 2020-00000-CM-0).\n" +
