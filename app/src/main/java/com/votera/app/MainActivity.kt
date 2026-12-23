@@ -1217,7 +1217,7 @@ private fun PositionHeader(position: String, count: Int, mine: PositionVoteDto?,
 @Composable
 private fun CandidateCard(c: CandidateDto, votedForThis: Boolean, onOpen: () -> Unit, picked: Boolean = false) {
     Card(Modifier.fillMaxWidth().clickable(onClickLabel = "Open profile of ${c.fullName}") { onOpen() }) {
-        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.heightIn(min = 88.dp).padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             CandidateAvatar(c, 56.dp)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
